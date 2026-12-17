@@ -17,11 +17,6 @@ hide:
     <div class="orb-actions">
       <a class="orb-btn orb-btn-primary" href="versions/">Results by release →</a>
     </div>
-    <div class="orb-hero-meta">
-      <span>Warm-up, 3 runs, median</span>
-      <span>Answers checked before measuring</span>
-      <span>Raw k6 exports kept</span>
-    </div>
   </div>
 
   <div class="orb-hero-code">
