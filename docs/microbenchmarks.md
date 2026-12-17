@@ -1,3 +1,8 @@
+---
+hide:
+  - navigation
+---
+
 # Microbenchmarks
 
 `rust/` holds Criterion benchmarks of the pieces the runtime is built from, without starting `ob`: building a 50-item page

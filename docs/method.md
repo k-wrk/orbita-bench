@@ -1,3 +1,8 @@
+---
+hide:
+  - navigation
+---
+
 # How it is measured
 
 Every stack runs alone in a container capped like a small virtual machine: **1 vCPU, 2 GB RAM, no swap**

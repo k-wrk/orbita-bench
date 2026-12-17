@@ -377,3 +377,8 @@
 .bench-chart .legend i.s4 { background: #db2777; } .bench-chart .legend i.s5 { background: #64748b; }
 .bench-chart .legend i.s6 { background: #16a34a; } .bench-chart .legend i.s7 { background: #dc2626; }
 .bench-chart .legend i { fill: none; stroke: none; }
+
+/* Benchmark tables are wide: tighter cells, and a wider content column */
+.md-grid { max-width: 78rem; }
+.md-typeset table:not([class]) { font-size: .72rem; }
+.md-typeset table:not([class]) th, .md-typeset table:not([class]) td { padding: .6em .8em; white-space: nowrap; }

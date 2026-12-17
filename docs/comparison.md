@@ -1,3 +1,8 @@
+---
+hide:
+  - navigation
+---
+
 # Comparison with other stacks
 
 Orbita against seven other stacks under the same limits (1 vCPU, 2 GB RAM, the same SQLite database). **This is an earlier measurement**: it was taken before results were kept per release, so the Orbita version and the machine were not recorded. Read it for the order of magnitude, not as a result of the current release (see [by release](versions/index.md)).

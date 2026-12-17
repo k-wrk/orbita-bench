@@ -31,7 +31,10 @@ class BuildDocs(unittest.TestCase):
 
     def test_pages_nav_and_change_against_the_previous_release(self):
         bd.main()
-        index = (self.tmp / "docs/versions/index.md").read_text()
+        index = (self.tmp / "docs/trend.md").read_text()
+        lst = (self.tmp / "docs/versions/index.md").read_text()
+        self.assertIn("[v0.9.20](v0.9.20.md)", lst)
+        self.assertNotIn("<svg", lst)
         self.assertIn("1,210 (+10%)", index)  # 0.10.0 against 0.9.20, same machine
         self.assertIn("1,100 (+10%)", index)
         page = (self.tmp / "docs/versions/v0.9.19.md").read_text()
@@ -45,7 +48,7 @@ class BuildDocs(unittest.TestCase):
         meta = self.tmp / "results/v0.9.20/meta.json"
         meta.write_text(json.dumps({"host": "Linux x86_64", "docker_cpus": "2"}))
         bd.main()
-        index = (self.tmp / "docs/versions/index.md").read_text()
+        index = (self.tmp / "docs/trend.md").read_text()
         row = next(l for l in index.splitlines() if l.startswith("| [v0.9.20]"))
         self.assertNotIn("(+", row, "no percentage across machines")
 

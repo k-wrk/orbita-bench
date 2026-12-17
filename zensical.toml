@@ -19,6 +19,7 @@ nav = [
     { "v0.9.19" = "versions/v0.9.19.md" },
     # END VERSIONS
     ]},
+    { "Trend" = "trend.md" },
     { "Comparison with other stacks" = "comparison.md" },
     { "Microbenchmarks" = "microbenchmarks.md" },
 ]

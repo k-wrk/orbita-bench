@@ -3,7 +3,7 @@
 
 Reads results/<tag>/summary.json and meta.json (one folder per Orbita release, written by k6/run_all.py) and the
 older results/summary.json (the comparison with other stacks, measured before results were kept per release).
-Writes docs/versions/<tag>.md, docs/versions/index.md, docs/comparison.md and the version entries of the `nav` in
+Writes docs/versions/<tag>.md, docs/trend.md, docs/versions/index.md, docs/comparison.md and the version entries of the `nav` in
 zensical.toml. The pages are generated: change the numbers by measuring again, and the text here.
 """
 import json
@@ -25,6 +25,8 @@ SCENARIOS = [
     ("6_cpu_crypto", "CPU (100 KB JSON and SHA-256)"),
     ("7_saturation_soak", "Saturation to 500 users, then soak"),
 ]
+# Pages without siblings hide the empty side menu so the content uses the width.
+FM = "---\nhide:\n  - navigation\n---\n\n"
 NAV_BEGIN = "    # BEGIN VERSIONS"
 NAV_END = "    # END VERSIONS"
 
@@ -203,9 +205,10 @@ def pct(now, before):
     return f" ({d:+.0f}%)"
 
 
-def versions_index(tags):
+def trend_page(tags):
     out = [
-        "# Orbita by release\n",
+        "---\nhide:\n  - navigation\n---\n",
+        "# Trend by release\n",
         "Orbita alone, one row per release, newest first. The percentage is the change from the row below "
         "when both were measured on the same machine.\n",
         "| Release | Baseline | DB read | DB write | SSR | Cache hit | Saturation (500 users) | Cold start | Peak RAM |",
@@ -239,12 +242,20 @@ def versions_index(tags):
     return "\n".join(out)
 
 
+def versions_index(tags):
+    out = ["# Releases\n", "Each release has its own measurement, with the machine it ran on.\n", "| Release | Measured | Orbita |", "| :--- | :--- | :--- |"]
+    for t in tags:
+        m = load(RESULTS / t / "meta.json")
+        out.append(f"| [{t}]({t}.md) | {(m.get('date') or '')[:10]} | {m.get('orbita', '')} |")
+    return "\n".join(out) + "\n"
+
+
 def comparison_page():
     summary = load(RESULTS / "summary.json")
     if not summary:
-        return "# Comparison with other stacks\n\nNo comparison has been measured yet.\n"
+        return FM + "# Comparison with other stacks\n\nNo comparison has been measured yet.\n"
     out = [
-        "# Comparison with other stacks\n",
+        FM + "# Comparison with other stacks\n",
         "Orbita against seven other stacks under the same limits (1 vCPU, 2 GB RAM, the same SQLite database). "
         "**This is an earlier measurement**: it was taken before results were kept per release, so the Orbita "
         "version and the machine were not recorded. Read it for the order of magnitude, not as a result of the "
@@ -289,6 +300,7 @@ def main():
     for t in tags:
         (DOCS / "versions" / f"{t}.md").write_text(version_page(t))
     (DOCS / "versions" / "index.md").write_text(versions_index(tags))
+    (DOCS / "trend.md").write_text(trend_page(tags))
     (DOCS / "comparison.md").write_text(comparison_page())
     update_nav(tags)
     print(f"wrote {len(tags)} release page(s): {', '.join(tags) or 'none'}")
