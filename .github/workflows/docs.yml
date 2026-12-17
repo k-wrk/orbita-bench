@@ -1,0 +1,42 @@
+name: Benchmarks site
+
+on:
+  push:
+    branches: [main]
+    paths: ["results/**", "docs/**", "scripts/**", "tests/**", "zensical.toml", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests of the page generator
+        run: python3 -m unittest tests/test_build_docs.py
+      - name: Write the pages from results/
+        run: python3 scripts/build_docs.py
+      - name: Fail if the committed pages are out of date
+        run: git diff --exit-code -- docs zensical.toml
+      - run: pip install zensical
+      - run: zensical build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

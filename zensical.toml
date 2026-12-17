@@ -1,0 +1,20 @@
+[project]
+site_name = "Orbita benchmarks"
+site_description = "Reproducible load tests of Orbita, one set of numbers per release"
+repo_url = "https://github.com/k-wrk/orbita-bench"
+repo_name = "k-wrk/orbita-bench"
+copyright = "Copyright © 2026 Orbita Contributors — Apache-2.0 License"
+
+# The version entries between the markers are written by scripts/build_docs.py.
+nav = [
+    { "Home" = "index.md" },
+    { "How it is measured" = "method.md" },
+    { "By release" = [
+    # BEGIN VERSIONS
+    { "All releases" = "versions/index.md" },
+    { "v0.9.19" = "versions/v0.9.19.md" },
+    # END VERSIONS
+    ]},
+    { "Comparison with other stacks" = "comparison.md" },
+    { "Microbenchmarks" = "microbenchmarks.md" },
+]

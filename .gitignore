@@ -19,3 +19,4 @@ results/*/*_[0-9]*.json
 __pycache__/
 *.pyc
 .DS_Store
+site/

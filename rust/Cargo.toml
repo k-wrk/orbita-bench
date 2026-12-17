@@ -1,0 +1,21 @@
+# Microbenchmarks of the pieces the runtime is built from (the Luau VM, SQLite). They do not start `ob`:
+# the end-to-end numbers come from ../k6. Run:  cd rust && cargo bench
+[package]
+name = "orbita-microbench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+mlua = { version = "0.10", features = ["luau-jit", "async", "serialize", "send"] }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+
+[dev-dependencies]
+serde_json = "1"
+criterion = "0.5"
+
+[[bench]]
+name = "runtime_bench"
+harness = false

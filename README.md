@@ -1,5 +1,7 @@
 # Orbita Stress Test Benchmarks (Simulated \$12 Droplet)
 
+> The results of each release, with the machine they ran on, are published as a site (`zensical build`; pages written by `scripts/build_docs.py` from `results/`). Start at `docs/index.md`. The microbenchmarks in Rust are in `rust/`.
+
 Reproducible end-to-end stress benchmark comparing **Orbita (`ob`)** against 7 production web stacks under identical hardware limits simulating a **DigitalOcean Basic Droplet (\$12/month)**:
 
 - **Hardware Cap:** `1.0 vCPU`, `2 GB RAM`, `0 swap` (`--cpus=1.0 --memory=2g --memory-swap=2g`)
