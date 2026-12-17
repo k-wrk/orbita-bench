@@ -5,7 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     libsqlite3-dev \
-    && install-php-extensions pdo_sqlite opcache \
+    libpq-dev \
+    && install-php-extensions pdo_sqlite pdo_pgsql opcache \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -17,7 +18,9 @@ RUN rm -rf /app/* /app/.[!.]* \
 
 COPY laravel-app/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
 COPY symfony-app/BenchController.php /app/src/Controller/BenchController.php
+COPY symfony-app/TeController.php /app/src/Controller/TeController.php
 COPY symfony-app/ssr.html.twig /app/templates/ssr.html.twig
+COPY symfony-app/te_fortunes.html.twig /app/templates/te_fortunes.html.twig
 
 RUN mkdir -p /data /seed \
     && echo "APP_ENV=prod" > .env.local \

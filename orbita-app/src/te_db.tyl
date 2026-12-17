@@ -1,0 +1,17 @@
+local db = require("ob:db")
+local env = require("ob:env")
+
+local function get(name, default)
+    local v = env.get(name)
+    if v == nil or v == "" then return default end
+    return v
+end
+
+-- The database of the TechEmpower-style scenarios: PostgreSQL, the same for every stack.
+local url = string.format(
+    "postgres://%s:%s@%s:%s/%s",
+    get("PG_USER", "bench"), get("PG_PASSWORD", "bench"), get("PG_HOST", "postgres"),
+    get("PG_PORT", "5432"), get("PG_DATABASE", "bench")
+)
+
+return db.connect(url)

@@ -5,7 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     libsqlite3-dev \
-    && install-php-extensions pdo_sqlite opcache pcntl \
+    libpq-dev \
+    && install-php-extensions pdo_sqlite pdo_pgsql opcache pcntl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -22,6 +23,7 @@ COPY laravel-app/AppServiceProvider.php /app/app/Providers/AppServiceProvider.ph
 COPY laravel-app/web.php /app/routes/web.php
 COPY laravel-app/layout.blade.php /app/resources/views/layout.blade.php
 COPY laravel-app/ssr.blade.php /app/resources/views/ssr.blade.php
+COPY laravel-app/te_fortunes.blade.php /app/resources/views/te_fortunes.blade.php
 
 RUN mkdir -p /data /seed \
     && composer dump-autoload --optimize --classmap-authoritative \

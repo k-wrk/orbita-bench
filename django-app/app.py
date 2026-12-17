@@ -7,7 +7,10 @@ import django
 from django.conf import settings
 from django.core.cache import cache
 from django.core.wsgi import get_wsgi_application
-from django.db import connection
+import random
+
+from django.db import connection, connections
+from django.http import HttpResponse
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import path
@@ -45,7 +48,17 @@ settings.configure(
                 "timeout": 5,
                 "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;",
             },
-        }
+        },
+        # The TechEmpower-style scenarios run on PostgreSQL.
+        "pg": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("PG_DATABASE", "bench"),
+            "USER": os.environ.get("PG_USER", "bench"),
+            "PASSWORD": os.environ.get("PG_PASSWORD", "bench"),
+            "HOST": os.environ.get("PG_HOST", "postgres"),
+            "PORT": os.environ.get("PG_PORT", "5432"),
+            "CONN_MAX_AGE": 600,
+        },
     },
     CACHES={
         "default": {
@@ -210,6 +223,65 @@ def ssr_page(request):
     )
 
 
+
+# ---- TechEmpower-style scenarios, on PostgreSQL ----
+
+def te_plaintext(request):
+    return HttpResponse("Hello, World!", content_type="text/plain")
+
+
+def te_json(request):
+    return JsonResponse({"message": "Hello, World!"})
+
+
+def _te_count(request):
+    try:
+        n = int(request.GET.get("queries", 1))
+    except ValueError:
+        return 1
+    return min(max(n, 1), 500)
+
+
+def te_db(request):
+    wid = random.randint(1, 10000)
+    with connections["pg"].cursor() as cur:
+        cur.execute("SELECT randomnumber FROM world WHERE id = %s", [wid])
+        (num,) = cur.fetchone()
+    return JsonResponse({"id": wid, "randomNumber": num})
+
+
+def te_queries(request):
+    out = []
+    with connections["pg"].cursor() as cur:
+        for _ in range(_te_count(request)):
+            wid = random.randint(1, 10000)
+            cur.execute("SELECT randomnumber FROM world WHERE id = %s", [wid])
+            out.append({"id": wid, "randomNumber": cur.fetchone()[0]})
+    return JsonResponse(out, safe=False)
+
+
+def te_fortunes(request):
+    with connections["pg"].cursor() as cur:
+        cur.execute("SELECT id, message FROM fortune")
+        rows = [{"id": r[0], "message": r[1]} for r in cur.fetchall()]
+    rows.append({"id": 0, "message": "Additional fortune added at request time."})
+    rows.sort(key=lambda r: r["message"])
+    return render(request, "te_fortunes.html", {"fortunes": rows})
+
+
+def te_updates(request):
+    out = []
+    with connections["pg"].cursor() as cur:
+        for _ in range(_te_count(request)):
+            wid = random.randint(1, 10000)
+            cur.execute("SELECT randomnumber FROM world WHERE id = %s", [wid])
+            cur.fetchone()
+            num = random.randint(1, 10000)
+            cur.execute("UPDATE world SET randomnumber = %s WHERE id = %s", [num, wid])
+            out.append({"id": wid, "randomNumber": num})
+    return JsonResponse(out, safe=False)
+
+
 urlpatterns = [
     path("api/ping", ping),
     path("api/users/<int:user_id>", user_detail),
@@ -218,6 +290,12 @@ urlpatterns = [
     path("api/stats", stats),
     path("api/hash", hash_payload),
     path("ssr", ssr_page),
+    path("te/plaintext", te_plaintext),
+    path("te/json", te_json),
+    path("te/db", te_db),
+    path("te/queries", te_queries),
+    path("te/fortunes", te_fortunes),
+    path("te/updates", te_updates),
 ]
 
 application = get_wsgi_application()

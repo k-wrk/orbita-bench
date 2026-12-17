@@ -2,7 +2,7 @@
 FROM python:3.13-slim-bookworm
 
 WORKDIR /app
-RUN pip install --no-cache-dir "django>=5.1,<6" "gunicorn>=23"
+RUN pip install --no-cache-dir "django>=5.1,<6" "gunicorn>=23" "psycopg[binary]>=3.2"
 
 COPY django-app/app.py /app/app.py
 COPY django-app/templates /app/templates

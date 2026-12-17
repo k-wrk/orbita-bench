@@ -4,6 +4,7 @@ local cache = require("ob:cache")
 local crypto = require("ob:crypto")
 local json = require("ob:json")
 local db = require("bench_db")
+local pg = require("te_db")
 
 cache.configure({ max_entries = 10000 })
 
@@ -126,6 +127,57 @@ app:post("/api/hash", function(ctx)
         digest = acc,
     })
 end)
+
+-- ---- TechEmpower-style scenarios, on PostgreSQL ----
+local function rid()
+    return math.random(1, 10000)
+end
+
+local function count(ctx)
+    local n = tonumber(ctx.query.queries)
+    if not n or n < 1 then return 1 end
+    if n > 500 then return 500 end
+    return math.floor(n)
+end
+
+local function world(id)
+    local rows = pg:query('SELECT randomnumber AS "randomNumber" FROM world WHERE id = ?', { id })
+    return { id = id, randomNumber = rows[1].randomNumber }
+end
+
+app:get("/te/plaintext", function(ctx)
+    return ctx:text("Hello, World!")
+end)
+
+app:get("/te/json", function(ctx)
+    return ctx:json({ message = "Hello, World!" })
+end)
+
+app:get("/te/db", function(ctx)
+    return ctx:json(world(rid()))
+end)
+
+app:get("/te/queries", function(ctx)
+    local out = {}
+    for i = 1, count(ctx) do
+        out[i] = world(rid())
+    end
+    return ctx:json(out)
+end)
+
+app:get("/te/updates", function(ctx)
+    local out = {}
+    for i = 1, count(ctx) do
+        local w = world(rid())
+        w.randomNumber = rid()
+        pg:exec("UPDATE world SET randomnumber = ? WHERE id = ?", { w.randomNumber, w.id })
+        out[i] = w
+    end
+    return ctx:json(out)
+end)
+
+-- /te/fortunes: paired .tyl + .html under src/apps/te/routes
+app:mount("/te", "src/apps/te/routes")
 
 -- Scenario 4: SSR HTML route (paired .tyl + .html + _layout.html)
 app:mount("/", "src/apps/bench/routes")

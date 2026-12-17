@@ -3,7 +3,7 @@ FROM golang:1.24-bookworm AS builder
 
 WORKDIR /build
 COPY go-app/go.mod ./
-COPY go-app/main.go ./
+COPY go-app/main.go go-app/te.go ./
 RUN go mod tidy && CGO_ENABLED=1 go build -ldflags="-s -w" -o /bench-go .
 
 FROM debian:bookworm-slim AS runtime

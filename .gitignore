@@ -3,18 +3,6 @@ seed/bench.db
 seed/bench.db-wal
 seed/bench.db-shm
 
-# Per-scenario raw k6 exports (keep summary.json / report.md / PDFs / PPTX if desired)
-results/*_1_baseline.json
-results/*_2_db_read.json
-results/*_3_db_write.json
-results/*_4_ssr.json
-results/*_5a_cache_hit.json
-results/*_5b_cache_miss.json
-results/*_6_cpu_crypto.json
-results/*_7_saturation_soak.json
-
-# The same raw exports inside the folder of a release (results/<label>/): summary.json and meta.json are kept
-results/*/*_[0-9]*.json
 
 __pycache__/
 *.pyc

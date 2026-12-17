@@ -1,0 +1,10 @@
+local pg = require("te_db")
+
+return {
+    load = function(ctx)
+        local rows = pg:query("SELECT id, message FROM fortune")
+        rows[#rows + 1] = { id = 0, message = "Additional fortune added at request time." }
+        table.sort(rows, function(a, b) return a.message < b.message end)
+        return { fortunes = rows }
+    end,
+}

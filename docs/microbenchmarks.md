@@ -14,4 +14,4 @@ cd rust && cargo bench
 
 Criterion keeps its own history in `rust/target/criterion/`, which is not committed; copy the figures you want to keep
 into the notes of the release. They measure one piece in a loop, so they say nothing about requests per second: the
-[by release](versions/index.md) pages do.
+[results by release](versions/index.md) do.

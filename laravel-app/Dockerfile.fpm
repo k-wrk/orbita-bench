@@ -7,7 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
     libsqlite3-dev \
-    && docker-php-ext-install pdo_sqlite opcache \
+    libpq-dev \
+    && docker-php-ext-install pdo_sqlite pdo_pgsql opcache \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -25,6 +26,7 @@ COPY laravel-app/AppServiceProvider.php /var/www/html/app/Providers/AppServicePr
 COPY laravel-app/web.php /var/www/html/routes/web.php
 COPY laravel-app/layout.blade.php /var/www/html/resources/views/layout.blade.php
 COPY laravel-app/ssr.blade.php /var/www/html/resources/views/ssr.blade.php
+COPY laravel-app/te_fortunes.blade.php /var/www/html/resources/views/te_fortunes.blade.php
 
 # Tune PHP-FPM for 1 vCPU / 2 GB RAM droplet
 RUN sed -i 's/^pm = .*/pm = static/' /usr/local/etc/php-fpm.d/www.conf \

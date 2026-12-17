@@ -26,6 +26,12 @@ class BenchApp < Rails::Application
     get  "/api/stats",      to: "bench#stats"
     post "/api/hash",       to: "bench#hash_payload"
     get  "/ssr",            to: "bench#ssr"
+    get  "/te/plaintext",   to: "te#plaintext"
+    get  "/te/json",        to: "te#json_message"
+    get  "/te/db",          to: "te#db"
+    get  "/te/queries",     to: "te#queries"
+    get  "/te/fortunes",    to: "te#fortunes"
+    get  "/te/updates",     to: "te#updates"
   end
 end
 
@@ -157,6 +163,71 @@ class BenchController < ActionController::Base
     ).to_a
     @total = @posts.length
     render "bench/ssr", layout: false
+  end
+end
+
+# ---- TechEmpower-style scenarios, on PostgreSQL (ActiveRecord) ----
+class TeRecord < ActiveRecord::Base
+  self.abstract_class = true
+  establish_connection(
+    adapter: "postgresql",
+    host: ENV.fetch("PG_HOST", "postgres"),
+    port: ENV.fetch("PG_PORT", "5432"),
+    username: ENV.fetch("PG_USER", "bench"),
+    password: ENV.fetch("PG_PASSWORD", "bench"),
+    database: ENV.fetch("PG_DATABASE", "bench"),
+    pool: 8
+  )
+end
+
+class World < TeRecord
+  self.table_name = "world"
+end
+
+class Fortune < TeRecord
+  self.table_name = "fortune"
+end
+
+class TeController < ActionController::Base
+  prepend_view_path File.join(__dir__, "views")
+
+  def plaintext
+    render plain: "Hello, World!"
+  end
+
+  def json_message
+    render json: { message: "Hello, World!" }
+  end
+
+  def db
+    w = World.find(rand(1..10_000))
+    render json: { id: w.id, randomNumber: w.randomnumber }
+  end
+
+  def queries
+    render json: Array.new(count) { w = World.find(rand(1..10_000)); { id: w.id, randomNumber: w.randomnumber } }
+  end
+
+  def fortunes
+    @fortunes = Fortune.all.to_a
+    @fortunes << Fortune.new(id: 0, message: "Additional fortune added at request time.")
+    @fortunes.sort_by!(&:message)
+    render "te/fortunes", layout: false
+  end
+
+  def updates
+    out = Array.new(count) do
+      w = World.find(rand(1..10_000))
+      w.update(randomnumber: rand(1..10_000))
+      { id: w.id, randomNumber: w.randomnumber }
+    end
+    render json: out
+  end
+
+  private
+
+  def count
+    [[params[:queries].to_i, 1].max, 500].min
   end
 end
 

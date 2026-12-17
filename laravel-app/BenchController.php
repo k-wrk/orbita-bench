@@ -164,4 +164,66 @@ class BenchController extends Controller
             'digest' => $acc,
         ]);
     }
+
+    // ---- TechEmpower-style scenarios, on PostgreSQL ----
+
+    private function pg()
+    {
+        return DB::connection('pg_te');
+    }
+
+    private function teCount(Request $request): int
+    {
+        return max(1, min(500, (int) $request->query('queries', 1)));
+    }
+
+    private function teWorld(int $id): array
+    {
+        $row = $this->pg()->selectOne('SELECT randomnumber FROM world WHERE id = ?', [$id]);
+        return ['id' => $id, 'randomNumber' => (int) $row->randomnumber];
+    }
+
+    public function tePlaintext()
+    {
+        return response('Hello, World!', 200, ['Content-Type' => 'text/plain']);
+    }
+
+    public function teJson(): JsonResponse
+    {
+        return response()->json(['message' => 'Hello, World!']);
+    }
+
+    public function teDb(): JsonResponse
+    {
+        return response()->json($this->teWorld(random_int(1, 10000)));
+    }
+
+    public function teQueries(Request $request): JsonResponse
+    {
+        $out = [];
+        for ($i = $this->teCount($request); $i > 0; $i--) {
+            $out[] = $this->teWorld(random_int(1, 10000));
+        }
+        return response()->json($out);
+    }
+
+    public function teFortunes(): View
+    {
+        $rows = array_map(fn ($r) => ['id' => $r->id, 'message' => $r->message], $this->pg()->select('SELECT id, message FROM fortune'));
+        $rows[] = ['id' => 0, 'message' => 'Additional fortune added at request time.'];
+        usort($rows, fn ($a, $b) => strcmp($a['message'], $b['message']));
+        return view('te_fortunes', ['fortunes' => $rows]);
+    }
+
+    public function teUpdates(Request $request): JsonResponse
+    {
+        $out = [];
+        for ($i = $this->teCount($request); $i > 0; $i--) {
+            $w = $this->teWorld(random_int(1, 10000));
+            $w['randomNumber'] = random_int(1, 10000);
+            $this->pg()->update('UPDATE world SET randomnumber = ? WHERE id = ?', [$w['randomNumber'], $w['id']]);
+            $out[] = $w;
+        }
+        return response()->json($out);
+    }
 }

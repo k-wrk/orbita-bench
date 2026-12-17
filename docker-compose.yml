@@ -1,8 +1,32 @@
 services:
+  # The database of the TechEmpower-style scenarios, the same for every stack. It is not the thing being measured, so
+  # it gets its own CPUs and is tuned only as far as to hold the connections the stacks open.
+  postgres:
+    image: postgres:16-alpine
+    container_name: bench-postgres
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=256MB"]
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench
+      POSTGRES_DB: bench
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "55432:5432"
+    cpus: 2.0
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench -d bench"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   orbita:
     build:
       context: .
       dockerfile: orbita-app/Dockerfile
+      args:
+        ORBITA_TAG: ${ORBITA_TAG:-}
     image: bench-orbita:latest
     container_name: bench-orbita
     ports:
@@ -12,6 +36,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   laravel-fpm:
     build:
@@ -26,6 +59,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   laravel-octane:
     build:
@@ -40,6 +82,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   rails:
     build:
@@ -54,6 +105,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   django:
     build:
@@ -68,6 +128,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   symfony:
     build:
@@ -82,6 +151,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   springboot:
     build:
@@ -96,6 +174,15 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   go:
     build:
@@ -110,3 +197,12 @@ services:
     cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
