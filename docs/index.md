@@ -24,12 +24,16 @@ hide:
       <span>Measure a release</span>
       <span>bash</span>
     </div>
-    <pre><code>docker build -f orbita-app/Dockerfile \
-  --build-arg ORBITA_TAG=v0.9.19 \
+    <pre><code><span class="orb-cm"># 1. Build ob from a release tag</span>
+<span class="orb-kw">docker build</span> -f orbita-app/Dockerfile \
+  --build-arg <span class="orb-ty">ORBITA_TAG</span>=<span class="orb-str">v0.9.19</span> \
   -t bench-orbita:latest .
 
-BENCH_LABEL=v0.9.19 python3 -u k6/run_all.py
-python3 scripts/build_docs.py</code></pre>
+<span class="orb-cm"># 2. Warm up, run 3 times, keep the median</span>
+<span class="orb-ty">BENCH_LABEL</span>=<span class="orb-str">v0.9.19</span> <span class="orb-kw">python3</span> -u k6/run_all.py
+
+<span class="orb-cm"># 3. Write the pages from results/</span>
+<span class="orb-kw">python3</span> scripts/build_docs.py</code></pre>
   </div>
 </div>
 
