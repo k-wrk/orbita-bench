@@ -1,0 +1,28 @@
+services:
+  orbita-heliodb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      additional_contexts:
+        orbita: /Users/ricardo/Project/k-wrk/Orbita
+        heliodb: /Users/ricardo/Project/Gokzel/HelioDB
+    image: bench-orbita-heliodb:latest
+    container_name: bench-orbita-heliodb
+    ports:
+      - "8090:8080"
+      - "6790:6789"
+    # Simulação fiel de DigitalOcean Basic Droplet $6/mês:
+    # 1 vCPU compartilhada, 1 GB RAM compartilhada, 0 swap
+    cpus: 1.0
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      - HELIODB_SYNC_MODE=${HELIODB_SYNC_MODE:-strict}
+      - HELIODB_MAX_MEMTABLE_MB=${HELIODB_MAX_MEMTABLE_MB:-64}
+      - TOKIO_WORKER_THREADS=1
+      - RUST_LOG=warn
+    volumes:
+      - heliodb_droplet6_data:/data/heliodb
+
+volumes:
+  heliodb_droplet6_data:

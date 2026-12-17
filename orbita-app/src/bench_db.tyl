@@ -1,0 +1,11 @@
+local sqlite = require("ob:sqlite")
+local env = require("ob:env")
+
+local db_path = env.get("ORBITA_DB") or "/data/bench.db"
+local db = sqlite.open(db_path)
+db:query("PRAGMA journal_mode = WAL;")
+db:exec("PRAGMA synchronous = NORMAL;")
+db:query("PRAGMA busy_timeout = 5000;")
+db:exec("PRAGMA foreign_keys = ON;")
+
+return db

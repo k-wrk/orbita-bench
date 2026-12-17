@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+FROM dunglas/frankenphp:1-php8.4-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    unzip \
+    libsqlite3-dev \
+    && install-php-extensions pdo_sqlite opcache pcntl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+RUN rm -rf /app/* /app/.[!.]* \
+    && composer create-project --prefer-dist laravel/laravel . --no-interaction \
+    && composer require laravel/octane --no-interaction \
+    && composer dump-autoload --optimize --classmap-authoritative
+
+COPY laravel-app/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
+COPY laravel-app/BenchController.php /app/app/Http/Controllers/BenchController.php
+COPY laravel-app/AppServiceProvider.php /app/app/Providers/AppServiceProvider.php
+COPY laravel-app/web.php /app/routes/web.php
+COPY laravel-app/layout.blade.php /app/resources/views/layout.blade.php
+COPY laravel-app/ssr.blade.php /app/resources/views/ssr.blade.php
+
+RUN mkdir -p /data /seed \
+    && composer dump-autoload --optimize --classmap-authoritative \
+    && cp .env.example .env \
+    && php artisan key:generate --force \
+    && sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env \
+    && sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env \
+    && sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env \
+    && echo "DB_DATABASE=/data/bench.db" >> .env \
+    && sed -i 's/^CACHE_STORE=.*/CACHE_STORE=file/' .env \
+    && sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env \
+    && echo "OCTANE_SERVER=frankenphp" >> .env \
+    && echo "BENCH_STACK=laravel-octane" >> .env \
+    && php artisan octane:install --server=frankenphp --no-interaction \
+    && php artisan config:cache \
+    && php artisan route:cache \
+    && php artisan view:cache
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec php artisan octane:frankenphp --host=0.0.0.0 --port=8080 --workers=2 --max-requests=2000"]

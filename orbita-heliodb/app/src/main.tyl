@@ -1,0 +1,146 @@
+local http = require("ob:http")
+local router = require("ob:router")
+local cache = require("ob:cache")
+local json = require("ob:json")
+local env = require("ob:env")
+
+local HELIO = env.get("HELIODB_URL") or "http://127.0.0.1:6789"
+local JSON_HEADERS = { ["Content-Type"] = "application/json" }
+
+cache.configure({ max_entries = 10000 })
+
+local app = router.new()
+
+-- Scenario 1a: Baseline pure Orbita ping
+app:get("/api/ping", function(ctx)
+    return ctx:json({ ok = true, stack = "orbita+heliodb" })
+end)
+
+-- Scenario 1b: Point Read (Auth header + HelioDB GET /v1/collections/users/:id)
+app:get("/api/users/:id", function(ctx)
+    if ctx.headers["x-api-key"] ~= "bench-secret" then
+        return ctx:json({ error = "unauthorized" }, 401)
+    end
+    local id = ctx.params.id
+    if not id or #id == 0 then
+        return ctx:json({ error = "invalid id" }, 400)
+    end
+    local resp = http.fetch(HELIO .. "/v1/collections/users/" .. id)
+    if resp.status == 404 then
+        return ctx:json({ error = "not found" }, 404)
+    end
+    if not resp.ok then
+        return ctx:json({ error = "heliodb error", status = resp.status }, 502)
+    end
+    return {
+        status = 200,
+        headers = JSON_HEADERS,
+        body = resp.body,
+    }
+end)
+
+-- Scenario 2a: Secondary Index Read with limit (HelioDB GET /v1/indexes/posts/tag?value=...&limit=20)
+app:get("/api/posts/indexed", function(ctx)
+    local tag = ctx.query.tag or "rust"
+    local limit = tonumber(ctx.query.limit) or 20
+    local resp = http.fetch(HELIO .. "/v1/indexes/posts/tag?value=" .. tag .. "&limit=" .. tostring(limit))
+    if not resp.ok then
+        return ctx:json({ error = "heliodb error", status = resp.status }, 502)
+    end
+    return {
+        status = 200,
+        headers = JSON_HEADERS,
+        body = resp.body,
+    }
+end)
+
+-- Scenario 2b: Declarative Query Read (now auto-accelerated by HelioDB secondary index!)
+app:get("/api/posts", function(ctx)
+    local limit = tonumber(ctx.query.limit) or 20
+    if limit < 1 then limit = 1 elseif limit > 100 then limit = 100 end
+    local tag = ctx.query.tag or "rust"
+
+    local payload = json.encode({
+        filter = "tag = '" .. tag .. "'",
+        limit = limit,
+        sort = "desc",
+    })
+
+    local resp = http.fetch(HELIO .. "/v1/collections/posts/query", {
+        method = "POST",
+        headers = JSON_HEADERS,
+        body = payload,
+    })
+    if not resp.ok then
+        return ctx:json({ error = "heliodb error", status = resp.status }, 502)
+    end
+    return {
+        status = 200,
+        headers = JSON_HEADERS,
+        body = resp.body,
+    }
+end)
+
+-- Scenario 3: Durable DB Write (JSON validation + HelioDB POST /v1/collections/orders)
+app:post("/api/orders", function(ctx)
+    local body, err = ctx:json_body()
+    if err or type(body) ~= "table" then
+        return ctx:json({ error = "invalid json" }, 400)
+    end
+    local user_id = tonumber(body.user_id)
+    local item = body.item
+    local quantity = tonumber(body.quantity)
+    local total = tonumber(body.total)
+
+    if not user_id or type(item) ~= "string" or #item == 0 or not quantity or quantity < 1 or not total then
+        return ctx:json({ error = "validation failed" }, 422)
+    end
+
+    local resp = http.fetch(HELIO .. "/v1/collections/orders", {
+        method = "POST",
+        headers = JSON_HEADERS,
+        body = json.encode({
+            user_id = user_id,
+            item = item,
+            quantity = quantity,
+            total = total,
+        }),
+    })
+    if not resp.ok then
+        return ctx:json({ error = "heliodb write failed", status = resp.status }, 502)
+    end
+    return {
+        status = 201,
+        headers = JSON_HEADERS,
+        body = resp.body,
+    }
+end)
+
+-- Scenario 4: Cache Hit vs Miss (backed by HelioDB /v1/collections)
+app:get("/api/stats", function(ctx)
+    local nocache = ctx.query.nocache == "1"
+    if not nocache then
+        local cached = cache.get("bench:helio:stats")
+        if cached then
+            return {
+                status = 200,
+                headers = JSON_HEADERS,
+                body = cached,
+            }
+        end
+    end
+    local resp = http.fetch(HELIO .. "/v1/collections")
+    if not resp.ok then
+        return ctx:json({ error = "heliodb error", status = resp.status }, 502)
+    end
+    if not nocache then
+        cache.set("bench:helio:stats", resp.body, 60)
+    end
+    return {
+        status = 200,
+        headers = JSON_HEADERS,
+        body = resp.body,
+    }
+end)
+
+http.serve(app:handler())

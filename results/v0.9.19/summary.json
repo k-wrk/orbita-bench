@@ -1,0 +1,108 @@
+{
+  "orbita": {
+    "footprint": {
+      "image_size": "175MB",
+      "cold_start_ms": 53.1,
+      "idle_mem_mib": 3.2,
+      "peak_mem_mib": 64.6
+    },
+    "scenarios": {
+      "1_baseline": {
+        "rps": 8749.63,
+        "total_reqs": 262550,
+        "p50_ms": 5.73,
+        "p95_ms": 7.1,
+        "p99_ms": 206.41,
+        "max_ms": 206.41,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 19.4,
+        "peak_cpu_pct": 119.6
+      },
+      "2_db_read": {
+        "rps": 4124.56,
+        "total_reqs": 61917,
+        "p50_ms": 12.11,
+        "p95_ms": 14.4,
+        "p99_ms": 147.5,
+        "max_ms": 147.5,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 20.0,
+        "peak_cpu_pct": 116.5
+      },
+      "3_db_write": {
+        "rps": 5282.67,
+        "total_reqs": 79276,
+        "p50_ms": 6.38,
+        "p95_ms": 21.76,
+        "p99_ms": 33.97,
+        "max_ms": 33.97,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 26.7,
+        "peak_cpu_pct": 106.6
+      },
+      "4_ssr": {
+        "rps": 3040.78,
+        "total_reqs": 45658,
+        "p50_ms": 16.6,
+        "p95_ms": 18.74,
+        "p99_ms": 42.19,
+        "max_ms": 42.19,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 32.5,
+        "peak_cpu_pct": 116.6
+      },
+      "5a_cache_hit": {
+        "rps": 7320.27,
+        "total_reqs": 109857,
+        "p50_ms": 6.91,
+        "p95_ms": 8.15,
+        "p99_ms": 66.43,
+        "max_ms": 66.43,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 32.6,
+        "peak_cpu_pct": 118.1
+      },
+      "5b_cache_miss": {
+        "rps": 60.86,
+        "total_reqs": 962,
+        "p50_ms": 847.53,
+        "p95_ms": 858.9,
+        "p99_ms": 1144.31,
+        "max_ms": 1144.31,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 64.6,
+        "peak_cpu_pct": 106.6
+      },
+      "6_cpu_crypto": {
+        "rps": 1090.87,
+        "total_reqs": 16393,
+        "p50_ms": 28.97,
+        "p95_ms": 30.59,
+        "p99_ms": 58.56,
+        "max_ms": 58.56,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 61.9,
+        "peak_cpu_pct": 108.5
+      },
+      "7_saturation_soak": {
+        "rps": 4193.23,
+        "total_reqs": 335592,
+        "p50_ms": 57.47,
+        "p95_ms": 136.03,
+        "p99_ms": 234.27,
+        "max_ms": 234.27,
+        "err_pct": 0.0,
+        "checks_pct": 100.0,
+        "peak_mem_mib": 51.8,
+        "peak_cpu_pct": 118.2
+      }
+    }
+  }
+}

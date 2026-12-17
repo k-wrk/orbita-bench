@@ -1,0 +1,133 @@
+local http = require("ob:http")
+local router = require("ob:router")
+local cache = require("ob:cache")
+local crypto = require("ob:crypto")
+local json = require("ob:json")
+local db = require("bench_db")
+
+cache.configure({ max_entries = 10000 })
+
+local function compute_stats()
+    return db:query([[
+        SELECT tag,
+               COUNT(*) AS post_count,
+               SUM(views) AS total_views,
+               ROUND(AVG(views), 2) AS avg_views
+        FROM posts
+        GROUP BY tag
+        ORDER BY total_views DESC
+    ]])
+end
+
+local app = router.new()
+
+-- Scenario 1a: Baseline ping
+app:get("/api/ping", function(ctx)
+    return ctx:json({ ok = true, stack = "orbita" })
+end)
+
+-- Scenario 1b: Route param + simple auth header middleware + PK lookup
+app:get("/api/users/:id", function(ctx)
+    if ctx.headers["x-api-key"] ~= "bench-secret" then
+        return ctx:json({ error = "unauthorized" }, 401)
+    end
+    local id = tonumber(ctx.params.id)
+    if not id then
+        return ctx:json({ error = "invalid id" }, 400)
+    end
+    local rows = db:query("SELECT id, name, email, role FROM users WHERE id = ? LIMIT 1", { id })
+    if #rows == 0 then
+        return ctx:json({ error = "not found" }, 404)
+    end
+    return ctx:json(rows[1])
+end)
+
+-- Scenario 2: DB Read (Pagination + Filter + JOIN)
+app:get("/api/posts", function(ctx)
+    local page = tonumber(ctx.query.page) or 1
+    if page < 1 then page = 1 end
+    local limit = tonumber(ctx.query.limit) or 20
+    if limit < 1 then limit = 1 elseif limit > 100 then limit = 100 end
+    local tag = ctx.query.tag or "rust"
+    local offset = (page - 1) * limit
+
+    local items = db:query([[
+        SELECT p.id, p.title, p.tag, p.views, u.name AS author
+        FROM posts p
+        INNER JOIN users u ON u.id = p.user_id
+        WHERE p.tag = ?
+        ORDER BY p.id DESC
+        LIMIT ? OFFSET ?
+    ]], { tag, limit, offset })
+
+    return ctx:json({
+        page = page,
+        limit = limit,
+        tag = tag,
+        count = #items,
+        items = items,
+    })
+end)
+
+-- Scenario 3: DB Write (JSON validation + SQLite INSERT)
+app:post("/api/orders", function(ctx)
+    local body, err = ctx:json_body()
+    if err or type(body) ~= "table" then
+        return ctx:json({ error = "invalid json" }, 400)
+    end
+    local user_id = tonumber(body.user_id)
+    local item = body.item
+    local quantity = tonumber(body.quantity)
+    local total = tonumber(body.total)
+
+    if not user_id or type(item) ~= "string" or #item == 0 or not quantity or quantity < 1 or not total then
+        return ctx:json({ error = "validation failed" }, 422)
+    end
+
+    db:exec(
+        "INSERT INTO orders (user_id, item, quantity, total, created_at) VALUES (?, ?, ?, ?, datetime('now'))",
+        { user_id, item, quantity, total }
+    )
+    local id_rows = db:query("SELECT last_insert_rowid() AS id")
+    local order_id = id_rows[1] and id_rows[1].id or 0
+
+    return ctx:json({ id = order_id, status = "created" }, 201)
+end)
+
+-- Scenario 5: Cache Hit vs Cache Miss
+app:get("/api/stats", function(ctx)
+    local nocache = ctx.query.nocache == "1"
+    local stats
+    if nocache then
+        stats = compute_stats()
+    else
+        stats = cache.remember("bench:stats", 60, compute_stats)
+    end
+    return ctx:json({
+        cached = not nocache,
+        stats = stats,
+    })
+end)
+
+-- Scenario 6: CPU-bound (Large JSON parse + SHA-256 hashing)
+app:post("/api/hash", function(ctx)
+    local body, err = ctx:json_body()
+    if err or type(body) ~= "table" or type(body.records) ~= "table" then
+        return ctx:json({ error = "invalid payload" }, 400)
+    end
+    local acc = ""
+    local count = #body.records
+    for i = 1, count do
+        local rec = body.records[i]
+        acc = crypto.sha256(acc .. tostring(rec.id or "") .. ":" .. tostring(rec.payload or ""))
+    end
+    return ctx:json({
+        count = count,
+        digest = acc,
+    })
+end)
+
+-- Scenario 4: SSR HTML route (paired .tyl + .html + _layout.html)
+app:mount("/", "src/apps/bench/routes")
+
+http.serve({ host = "0.0.0.0", port = 8080 }, app:handler())

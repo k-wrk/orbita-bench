@@ -1,0 +1,23 @@
+local db = require("bench_db")
+
+return {
+    load = function(ctx)
+        local limit = tonumber(ctx.query.limit) or 50
+        if limit < 1 then limit = 1 elseif limit > 100 then limit = 100 end
+
+        local posts = db:query([[
+            SELECT p.id, p.title, p.tag, p.views, u.name AS author
+            FROM posts p
+            INNER JOIN users u ON u.id = p.user_id
+            ORDER BY p.id DESC
+            LIMIT ?
+        ]], { limit })
+
+        return {
+            title = "Orbita SSR Benchmark",
+            stack = "Orbita",
+            total = #posts,
+            posts = posts,
+        }
+    end,
+}

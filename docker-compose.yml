@@ -1,0 +1,112 @@
+services:
+  orbita:
+    build:
+      context: .
+      dockerfile: orbita-app/Dockerfile
+    image: bench-orbita:latest
+    container_name: bench-orbita
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  laravel-fpm:
+    build:
+      context: .
+      dockerfile: laravel-app/Dockerfile.fpm
+    image: bench-laravel-fpm:latest
+    container_name: bench-laravel-fpm
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  laravel-octane:
+    build:
+      context: .
+      dockerfile: laravel-app/Dockerfile.octane
+    image: bench-laravel-octane:latest
+    container_name: bench-laravel-octane
+    ports:
+      - "8083:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  rails:
+    build:
+      context: .
+      dockerfile: rails-app/Dockerfile
+    image: bench-rails:latest
+    container_name: bench-rails
+    ports:
+      - "8084:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  django:
+    build:
+      context: .
+      dockerfile: django-app/Dockerfile
+    image: bench-django:latest
+    container_name: bench-django
+    ports:
+      - "8085:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  symfony:
+    build:
+      context: .
+      dockerfile: symfony-app/Dockerfile
+    image: bench-symfony:latest
+    container_name: bench-symfony
+    ports:
+      - "8086:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  springboot:
+    build:
+      context: .
+      dockerfile: springboot-app/Dockerfile
+    image: bench-springboot:latest
+    container_name: bench-springboot
+    ports:
+      - "8087:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+
+  go:
+    build:
+      context: .
+      dockerfile: go-app/Dockerfile
+    image: bench-go:latest
+    container_name: bench-go
+    ports:
+      - "8088:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
