@@ -10,7 +10,7 @@ hide:
 Every stack runs alone in a container capped like a small virtual machine: **1 vCPU, 2 GB RAM, no swap**
 (`--cpus=1.0 --memory=2g --memory-swap=2g`). The load comes from `k6`, running on the host outside the container.
 Orbita is built from a release tag (`ORBITA_TAG`, package `orbita-cli`). The other stacks are built from the Dockerfiles in
-the repository, which pin the major version of each framework (Go 1.24, Spring Boot 3.4, Symfony 7.4, Django 5, Rails 8,
+the repository, which pin the major version of each framework (Go 1.24, Node.js 22, Bun 1.2, Spring Boot 3.4, Symfony 7.4, Django 5, Rails 8,
 Laravel with PHP 8.4); the minor versions are the ones current when the image was built, and `meta.json` records the id of
 each image that was measured.
 
@@ -18,6 +18,8 @@ each image that was measured.
 | :--- | :--- | :--- |
 | Orbita | `ob run` | Built from the release tag |
 | Go | `net/http` | pgx pool, `html/template` |
+| Node.js 22 | Fastify, one process | `pg` pool of 32, `better-sqlite3`, hand-written HTML |
+| Bun 1.2 | `Bun.serve`, one process | `Bun.sql` pool of 32, `bun:sqlite`, hand-written HTML |
 | Spring Boot 3 | Tomcat, virtual threads | Hikari pool, Thymeleaf |
 | Symfony 7 | FrankenPHP worker mode | PDO persistent connection, Twig |
 | Django 5 | gunicorn, 2 workers × 4 threads | psycopg 3, Django templates |

@@ -247,7 +247,7 @@ def comparison_page(tags):
             bars = [(i, summary[n]["scenarios"][sid]["rps"]) for i, n in enumerate(names) if sid in summary[n].get("scenarios", {}) and "rps" in summary[n]["scenarios"][sid]]
             bars.sort(key=lambda b: -b[1])
             if bars:
-                out.append(chart_box(f"{label}: requests per second", hbars([(names[i], [(i % 8, v)]) for i, v in bars])))
+                out.append(chart_box(f"{label}: requests per second", hbars([(names[i], [(i % 10, v)]) for i, v in bars])))
     out += [
         "## Footprint\n",
         "| Stack | Image | Cold start | Idle RAM | Peak RAM |",

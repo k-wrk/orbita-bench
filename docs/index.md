@@ -10,7 +10,7 @@ hide:
     <div class="orb-badge">Reproducible • Per release</div>
     <h1>Load tests of <span class="orb-hero-accent">Orbita</span>, with every number explained.</h1>
     <p class="orb-subtitle">
-      The same endpoints on eight stacks, under the same limits, on PostgreSQL and SQLite. Each result is kept
+      The same endpoints on ten stacks, under the same limits, on PostgreSQL and SQLite. Each result is kept
       <strong>per Orbita release</strong>, next to the machine, the versions, the number of runs and the spread, so a
       number can be compared, repeated or doubted.
     </p>
@@ -46,7 +46,7 @@ hide:
 
   <a class="orb-card" href="comparison/">
     <span class="orb-card-tag">Comparison</span>
-    <h3>Against seven other stacks</h3>
+    <h3>Against nine other stacks</h3>
     <p>Go, Spring Boot, Symfony, Django, Rails and Laravel (FPM and Octane), run together in one session.</p>
   </a>
 

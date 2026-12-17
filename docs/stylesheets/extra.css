@@ -368,6 +368,8 @@
 .bench-chart .s5 { fill: #64748b; stroke: #64748b; }
 .bench-chart .s6 { fill: #16a34a; stroke: #16a34a; }
 .bench-chart .s7 { fill: #dc2626; stroke: #dc2626; }
+.bench-chart .s8 { fill: #ea580c; stroke: #ea580c; }
+.bench-chart .s9 { fill: #0891b2; stroke: #0891b2; }
 .bench-chart .line { fill: none; stroke-width: 2.4; }
 .bench-chart .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .2rem 0 .6rem; font-size: .75rem; color: var(--orb-text-muted); }
 .bench-chart .legend i { display: inline-block; width: .65rem; height: .65rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
@@ -376,6 +378,7 @@
 .bench-chart .legend i.s2 { background: #0d9488; } .bench-chart .legend i.s3 { background: #7c3aed; }
 .bench-chart .legend i.s4 { background: #db2777; } .bench-chart .legend i.s5 { background: #64748b; }
 .bench-chart .legend i.s6 { background: #16a34a; } .bench-chart .legend i.s7 { background: #dc2626; }
+.bench-chart .legend i.s8 { background: #ea580c; } .bench-chart .legend i.s9 { background: #0891b2; }
 .bench-chart .legend i { fill: none; stroke: none; }
 
 /* Benchmark tables are wide: tighter cells */

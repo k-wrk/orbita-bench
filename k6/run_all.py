@@ -26,6 +26,8 @@ STACKS = [
     {"name": "symfony", "service": "symfony", "container": "bench-symfony", "image": "bench-symfony:latest", "port": 8086},
     {"name": "springboot", "service": "springboot", "container": "bench-springboot", "image": "bench-springboot:latest", "port": 8087},
     {"name": "go", "service": "go", "container": "bench-go", "image": "bench-go:latest", "port": 8088},
+    {"name": "node", "service": "node", "container": "bench-node", "image": "bench-node:latest", "port": 8089},
+    {"name": "bun", "service": "bun", "container": "bench-bun", "image": "bench-bun:latest", "port": 8090},
 ]
 
 DURATION = os.environ.get("BENCH_DURATION", "15s")

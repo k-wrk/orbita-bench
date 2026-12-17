@@ -206,3 +206,49 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  node:
+    build:
+      context: .
+      dockerfile: node-app/Dockerfile
+    image: bench-node:latest
+    container_name: bench-node
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  bun:
+    build:
+      context: .
+      dockerfile: bun-app/Dockerfile
+    image: bench-bun:latest
+    container_name: bench-bun
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
