@@ -39,6 +39,10 @@ services:
     mem_limit: 2g
     memswap_limit: 2g
     environment:
+      # The other stacks log no requests and compress nothing; Orbita does both by default. Both are off
+      # here so the comparison is not about that (see "What is configured" in the method page).
+      ORBITA_ACCESS_LOG: "off"
+      ORBITA_COMPRESS: "0"
       PG_HOST: postgres
       PG_PORT: "5432"
       PG_USER: bench
@@ -61,6 +65,8 @@ services:
     mem_limit: 2g
     memswap_limit: 2g
     environment:
+      ORBITA_ACCESS_LOG: "off"
+      ORBITA_COMPRESS: "0"
       BENCH_BATCH: "1"
       PG_HOST: postgres
       PG_PORT: "5432"

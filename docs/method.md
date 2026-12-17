@@ -28,6 +28,21 @@ each image that was measured.
 | Laravel (FPM) | nginx and PHP-FPM, 16 static children | Query builder (not Eloquent), Blade |
 | Laravel (Octane) | FrankenPHP, 2 workers | Query builder, Blade |
 
+## What is configured, and what is not
+
+Every stack runs the way its server starts in production, with these differences from Orbita's own defaults, made so the
+comparison is not about them:
+
+- **No request log.** Orbita writes one access-log line per request to standard output by default, and the container
+  runtime stores it. The other stacks write none. The Orbita stacks run with `ORBITA_ACCESS_LOG=off`.
+- **No response compression.** The load generator asks for gzip, and Orbita compresses JSON and HTML above 1 KB by
+  default; the others are configured to send the response as it is. The Orbita stacks run with `ORBITA_COMPRESS=0`.
+  I did not check each of the other stacks' servers for compression one by one; a stack that does compress would be
+  paying for it in these numbers.
+
+An application that keeps those two on will measure lower than here. Earlier measurements (v0.9.19 and before) ran
+Orbita with both on, so they are not comparable with a result from v0.9.20 on.
+
 ## Two groups of scenarios
 
 ### PostgreSQL, TechEmpower-style
