@@ -90,12 +90,105 @@ def footprint(stack):
     )
 
 
+# ---- charts: inline SVG, coloured by CSS classes so they follow the light and dark palette ----
+
+def esc(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;")
+
+
+def compact(v):
+    return f"{v/1000:.1f}k" if v >= 10000 else f"{v:,.0f}"
+
+
+def chart_box(title, body, legend=None):
+    leg = ""
+    if legend:
+        leg = '<div class="legend">' + "".join(f'<span><i class="s{i}"></i>{esc(n)}</span>' for i, n in legend) + "</div>"
+    # One line per element: a blank line would end the HTML block in Markdown.
+    return f'<div class="bench-chart"><h4>{esc(title)}</h4>{leg}{body}</div>\n'
+
+
+def hbars(rows, unit="", log=False):
+    """rows: [(label, [(series_index, value)])]: horizontal bars, one group per row."""
+    import math
+    left, right, bar, gap, gpad = 260, 70, 14, 3, 12
+    vals = [v for _, bars in rows for _, v in bars if v > 0]
+    top = max(vals) if vals else 1
+    width = 760
+    plot = width - left - right
+
+    def length(v):
+        if v <= 0:
+            return 0
+        if log:
+            lo = min(vals)
+            span = math.log10(top / lo) or 1
+            return plot * (0.04 + 0.96 * math.log10(v / lo) / span)
+        return plot * v / top
+
+    y = 6
+    out = []
+    for label, bars in rows:
+        h = len(bars) * (bar + gap) - gap
+        out.append(f'<text class="lbl" x="{left - 10}" y="{y + h / 2 + 4:.0f}" text-anchor="end">{esc(label)}</text>')
+        for k, (si, v) in enumerate(bars):
+            yy = y + k * (bar + gap)
+            w = max(length(v), 1.5)
+            out.append(f'<rect class="s{si}" x="{left}" y="{yy}" width="{w:.1f}" height="{bar}" rx="3"/>')
+            out.append(f'<text class="val" x="{left + w + 6:.1f}" y="{yy + bar - 3}">{compact(v)}{unit}</text>')
+        y += h + gpad
+    out.append(f'<line class="grid" x1="{left}" y1="0" x2="{left}" y2="{y}"/>')
+    return f'<svg viewBox="0 0 {width} {y}" role="img">' + "".join(out) + "</svg>"
+
+
+def trend(tags_old_first, series):
+    """series: [(name, [value per tag or None])]: one line per series, a point per release."""
+    width, height, l, r, t, b = 760, 260, 56, 20, 14, 38
+    n = len(tags_old_first)
+    vals = [v for _, vs in series for v in vs if v is not None]
+    top = (max(vals) if vals else 1) * 1.1
+    px = lambda i: l + (width - l - r) * (i / (n - 1) if n > 1 else 0.5)
+    py = lambda v: t + (height - t - b) * (1 - v / top)
+    out = []
+    for k in range(5):
+        v = top * k / 4
+        out.append(f'<line class="grid" x1="{l}" y1="{py(v):.1f}" x2="{width - r}" y2="{py(v):.1f}"/>')
+        out.append(f'<text class="val" x="{l - 8}" y="{py(v) + 4:.1f}" text-anchor="end">{compact(v)}</text>')
+    for i, tag in enumerate(tags_old_first):
+        out.append(f'<text class="lbl" x="{px(i):.1f}" y="{height - 12}" text-anchor="middle">{esc(tag)}</text>')
+    for si, (_, vs) in enumerate(series):
+        pts = [(px(i), py(v)) for i, v in enumerate(vs) if v is not None]
+        if len(pts) > 1:
+            out.append(f'<polyline class="line s{si}" points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + '"/>')
+        for x, y in pts:
+            out.append(f'<circle class="s{si}" cx="{x:.1f}" cy="{y:.1f}" r="4"/>')
+    return f'<svg viewBox="0 0 {width} {height}" role="img">' + "".join(out) + "</svg>"
+
+
+def throughput_chart(stack):
+    rows = []
+    for sid, label in SCENARIOS:
+        s = stack.get("scenarios", {}).get(sid)
+        if s and "rps" in s:
+            rows.append((label, [(0, s["rps"])]))
+    return chart_box("Requests per second (higher is better)", hbars(rows)) if rows else ""
+
+
+def latency_chart(stack):
+    rows = []
+    for sid, label in SCENARIOS:
+        s = stack.get("scenarios", {}).get(sid)
+        if s and "p50_ms" in s:
+            rows.append((label, [(0, s["p50_ms"]), (1, s["p95_ms"])]))
+    return chart_box("Latency in ms (lower is better; log scale)", hbars(rows, " ms", log=True), [(0, "p50"), (1, "p95")]) if rows else ""
+
+
 def version_page(tag):
     summary = load(RESULTS / tag / "summary.json")
     meta = load(RESULTS / tag / "meta.json")
     text = [f"# Orbita {tag}\n", "## Measured on\n", meta_table(meta)]
     for name, stack in summary.items():
-        text += [f"## {name}\n", footprint(stack), "", stack_table(stack)]
+        text += [f"## {name}\n", footprint(stack), throughput_chart(stack), latency_chart(stack), stack_table(stack)]
     text.append(
         "\nThe numbers belong to the machine in the table above. Compare releases measured on the same machine; "
         "the raw k6 exports are in `results/" + tag + "/` of the repository.\n"
@@ -137,6 +230,12 @@ def versions_index(tags):
             f"{num(f.get('peak_mem_mib', 0), 1)} MiB |"
         )
     out.append("\nRequests per second unless a unit is shown.\n")
+    old_first = list(reversed(tags))
+    names = [("1_baseline", "Baseline"), ("2_db_read", "DB read"), ("3_db_write", "DB write"), ("4_ssr", "SSR"), ("5a_cache_hit", "Cache hit")]
+    series = [(n, [data[t].get("scenarios", {}).get(sid, {}).get("rps") for t in old_first]) for sid, n in names]
+    if old_first:
+        out.insert(2, chart_box("Requests per second by release", trend(old_first, series), [(i, n) for i, (n, _) in enumerate(series)]))
+        out.insert(3, '<p class="bench-note">Only releases measured on the same machine are comparable: see each release page.</p>\n')
     return "\n".join(out)
 
 
@@ -162,6 +261,12 @@ def comparison_page():
             f"{g('7_saturation_soak')} | {num(f.get('cold_start_ms', 0))} ms | {num(f.get('peak_mem_mib', 0), 1)} MiB |"
         )
     out.append("\nRequests per second unless a unit is shown.\n")
+    names = list(summary)
+    for sid, label in SCENARIOS:
+        bars = [(i, summary[n]["scenarios"][sid]["rps"]) for i, n in enumerate(names) if sid in summary[n].get("scenarios", {})]
+        bars.sort(key=lambda b: -b[1])
+        if bars:
+            out.append(chart_box(f"{label}: requests per second", hbars([(names[i], [(i % 8, v)]) for i, v in bars])))
     return "\n".join(out)
 
 

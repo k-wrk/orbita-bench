@@ -5,6 +5,10 @@ repo_url = "https://github.com/k-wrk/orbita-bench"
 repo_name = "k-wrk/orbita-bench"
 copyright = "Copyright © 2026 Orbita Contributors — Apache-2.0 License"
 
+extra_css = [
+    "stylesheets/extra.css",
+]
+
 # The version entries between the markers are written by scripts/build_docs.py.
 nav = [
     { "Home" = "index.md" },
@@ -18,3 +22,39 @@ nav = [
     { "Comparison with other stacks" = "comparison.md" },
     { "Microbenchmarks" = "microbenchmarks.md" },
 ]
+
+[project.theme]
+variant = "modern"
+language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/favicon.png"
+
+features = [
+    "content.code.copy",
+    "content.code.annotate",
+    "content.tabs.link",
+    "navigation.footer",
+    "navigation.instant",
+    "navigation.instant.prefetch",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    "search.suggest",
+    "toc.follow",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "white"
+accent = "blue"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "black"
+accent = "amber"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
