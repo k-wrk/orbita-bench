@@ -16,7 +16,8 @@ each image that was measured.
 
 | Stack | Server | Notes |
 | :--- | :--- | :--- |
-| Orbita | `ob run` | Built from the release tag |
+| Orbita | `ob run`, one worker | Built from the release tag, or from a commit (recorded in `meta.json`) when the version is not tagged yet. The default setup, written like the other stacks |
+| Orbita (batch) | the same image | The same app with `BENCH_BATCH=1`: the statements of `/te/queries` and `/te/updates` go to PostgreSQL in one round trip (`db:batch`). A variant shown beside the default one, never instead of it |
 | Go | `net/http` | pgx pool, `html/template` |
 | Node.js 22 | Fastify, one process | `pg` pool of 32, `better-sqlite3`, hand-written HTML |
 | Bun 1.2 | `Bun.serve`, one process | `Bun.sql` pool of 32, `bun:sqlite`, hand-written HTML |

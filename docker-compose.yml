@@ -24,9 +24,11 @@ services:
   orbita:
     build:
       context: .
-      dockerfile: orbita-app/Dockerfile
+      dockerfile: ${ORBITA_DOCKERFILE:-orbita-app/Dockerfile}
       args:
         ORBITA_TAG: ${ORBITA_TAG:-}
+      additional_contexts:
+        orbita-src: ${ORBITA_SRC:-.}
     image: bench-orbita:latest
     container_name: bench-orbita
     ports:
@@ -37,6 +39,29 @@ services:
     mem_limit: 2g
     memswap_limit: 2g
     environment:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: bench
+      PG_PASSWORD: bench
+      PG_DATABASE: bench
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The same image and app as `orbita`, with the several statements of a request sent to PostgreSQL in one
+  # round trip (db:batch). Shown beside the default one, never instead of it.
+  orbita-batch:
+    image: bench-orbita:latest
+    container_name: bench-orbita-batch
+    ports:
+      - "8091:8080"
+    volumes:
+      - ./seed:/seed:ro
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    environment:
+      BENCH_BATCH: "1"
       PG_HOST: postgres
       PG_PORT: "5432"
       PG_USER: bench

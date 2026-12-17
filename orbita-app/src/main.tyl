@@ -140,6 +140,11 @@ local function count(ctx)
     return math.floor(n)
 end
 
+-- BENCH_BATCH=1 (the orbita-batch stack): several statements of a request go to PostgreSQL in one
+-- round trip with db:batch. The default stack runs them one after the other, like the other stacks.
+local batch = require("ob:env").get("BENCH_BATCH") == "1"
+local WORLD_SQL = 'SELECT randomnumber AS "randomNumber" FROM world WHERE id = ?'
+
 local function world(id)
     local rows = pg:query('SELECT randomnumber AS "randomNumber" FROM world WHERE id = ?', { id })
     return { id = id, randomNumber = rows[1].randomNumber }
@@ -158,16 +163,45 @@ app:get("/te/db", function(ctx)
 end)
 
 app:get("/te/queries", function(ctx)
+    local n = count(ctx)
     local out = {}
-    for i = 1, count(ctx) do
+    if batch then
+        local ids, stmts = {}, {}
+        for i = 1, n do
+            ids[i] = rid()
+            stmts[i] = { WORLD_SQL, { ids[i] } }
+        end
+        local r = pg:batch(stmts)
+        for i = 1, n do
+            out[i] = { id = ids[i], randomNumber = r[i][1].randomNumber }
+        end
+        return ctx:json(out)
+    end
+    for i = 1, n do
         out[i] = world(rid())
     end
     return ctx:json(out)
 end)
 
 app:get("/te/updates", function(ctx)
+    local n = count(ctx)
     local out = {}
-    for i = 1, count(ctx) do
+    if batch then
+        local ids, selects = {}, {}
+        for i = 1, n do
+            ids[i] = rid()
+            selects[i] = { WORLD_SQL, { ids[i] } }
+        end
+        local r = pg:batch(selects)
+        local updates = {}
+        for i = 1, n do
+            out[i] = { id = ids[i], randomNumber = rid() }
+            updates[i] = { "UPDATE world SET randomnumber = ? WHERE id = ?", { out[i].randomNumber, ids[i] } }
+        end
+        pg:batch(updates)
+        return ctx:json(out)
+    end
+    for i = 1, n do
         local w = world(rid())
         w.randomNumber = rid()
         pg:exec("UPDATE world SET randomnumber = ? WHERE id = ?", { w.randomNumber, w.id })

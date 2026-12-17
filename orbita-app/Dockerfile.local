@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+# Orbita built from a source tree instead of a git tag: for a version that is not pushed yet.
+# `scripts/orbita_src.sh <checkout>` exports the committed tree to a clean folder and prints it;
+# compose passes it as the `orbita-src` build context (ORBITA_SRC).
+FROM rust:1-slim-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    pkg-config \
+    git \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=orbita-src . /src
+RUN cargo install --path /src --locked --root /out
+
+FROM debian:bookworm-slim AS runtime
+
+RUN mkdir -p /app /data /seed
+COPY --from=builder /out/bin/ob /usr/local/bin/ob
+COPY orbita-app /app
+
+WORKDIR /app
+ENV APP_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=8080
+ENV ORBITA_DB=/data/bench.db
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec ob run --allow-net --allow-read --allow-write --allow-env src/main.tyl"]

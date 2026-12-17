@@ -19,6 +19,7 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 STACKS = [
     {"name": "orbita", "service": "orbita", "container": "bench-orbita", "image": "bench-orbita:latest", "port": 8081},
+    {"name": "orbita-batch", "service": "orbita-batch", "container": "bench-orbita-batch", "image": "bench-orbita:latest", "port": 8091},
     {"name": "laravel-fpm", "service": "laravel-fpm", "container": "bench-laravel-fpm", "image": "bench-laravel-fpm:latest", "port": 8082},
     {"name": "laravel-octane", "service": "laravel-octane", "container": "bench-laravel-octane", "image": "bench-laravel-octane:latest", "port": 8083},
     {"name": "rails", "service": "rails", "container": "bench-rails", "image": "bench-rails:latest", "port": 8084},
@@ -284,7 +285,9 @@ def write_meta(run_stacks):
     ob_version = ""
     if any(s["name"] == "orbita" for s in run_stacks):
         ob_version = out(["docker", "run", "--rm", "--entrypoint", "ob", "bench-orbita:latest", "--version"])
+    commit_file = Path(os.environ.get("ORBITA_SRC", "")) / "COMMIT"
     meta = {
+        "orbita_commit": commit_file.read_text().strip() if os.environ.get("ORBITA_SRC") and commit_file.exists() else "",
         "label": LABEL,
         "date": time.strftime("%Y-%m-%d %H:%M:%S %z"),
         "stacks": [s["name"] for s in run_stacks],

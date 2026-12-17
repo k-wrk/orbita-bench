@@ -78,6 +78,7 @@ def meta_table(meta):
     rows = [
         ("Date", meta.get("date")),
         ("Orbita", meta.get("orbita")),
+        ("Orbita source commit", (f"`{meta['orbita_commit']}`" if meta.get("orbita_commit") else None)),
         ("Load generator", meta.get("k6")),
         ("Docker", meta.get("docker")),
         ("CPUs / memory of the Docker VM", f"{meta.get('docker_cpus')} / {int(meta.get('docker_memory_bytes') or 0) / 2**30:.1f} GiB"),
@@ -227,12 +228,19 @@ def comparison_page(tags):
     names = list(summary)
     out = [
         FM + "# Comparison with other stacks\n",
-        f"Orbita {tag} against {len(names) - 1} other stacks, run together on one machine and under the same limits. "
+        f"Orbita {tag} against {len([n for n in names if not n.startswith('orbita')])} other stacks, run together on one machine and under the same limits. "
         "Read [how it is measured](method.md) before quoting a number: what the scenarios are, what was tuned, and what "
         "this setup cannot tell you.\n",
         "## Measured on\n",
         meta_table(meta),
     ]
+    if "orbita-batch" in names:
+        out.append(
+            "`orbita` is the default setup, written like the other stacks (one statement after the other). "
+            "`orbita-batch` is the same image and app with the statements of a request sent to PostgreSQL in one round trip "
+            "(`db:batch`); it only differs in `/te/queries` and `/te/updates`. Read the first as the comparison and the second "
+            "as what the feature buys.\n"
+        )
     for title, scenarios in GROUPS:
         out.append(f"## {title}\n")
         head = "| Stack | " + " | ".join(label for _, label in scenarios) + " |"
