@@ -51,7 +51,7 @@ def version_key(tag):
 
 def releases():
     """Tags that have a summary, newest first."""
-    tags = [p.parent.name for p in RESULTS.glob("v*/summary.json")]
+    tags = [p.parent.name for p in RESULTS.glob("v*/summary.json") if re.fullmatch(r"v\d+\.\d+\.\d+", p.parent.name)]
     return sorted(tags, key=version_key, reverse=True)
 
 
@@ -216,33 +216,25 @@ def versions_index(tags):
     return "\n".join(out) + "\n"
 
 
-def comparison_page(tags):
-    """The newest release that was measured with more than one stack."""
-    for tag in tags:
-        summary = load(RESULTS / tag / "summary.json")
-        if len(summary) > 1:
-            break
-    else:
-        return FM + "# Comparison with other stacks\n\nNo comparison has been measured yet.\n"
-    meta = load(RESULTS / tag / "meta.json")
+def with_reused(tag):
+    """The summary of a release, plus the stacks it reuses from an earlier release (`reused.json`), kept by name."""
+    summary = dict(load(RESULTS / tag / "summary.json"))
+    reused = load(RESULTS / tag / "reused.json")
+    marks = {}
+    for name in reused.get("stacks", []):
+        old = load(RESULTS / reused["from"] / "summary.json").get(name)
+        if old and name not in summary:
+            summary[name] = old
+            marks[name] = name
+    return summary, reused
+
+
+def comparison_tables(summary):
+    """The scenario tables, charts and footprint of one measurement, as lines of Markdown (headings one level down)."""
     names = list(summary)
-    out = [
-        FM + "# Comparison with other stacks\n",
-        f"Orbita {tag} against {len([n for n in names if not n.startswith('orbita')])} other stacks, run together on one machine and under the same limits. "
-        "Read [how it is measured](method.md) before quoting a number: what the scenarios are, what was tuned, and what "
-        "this setup cannot tell you.\n",
-        "## Measured on\n",
-        meta_table(meta),
-    ]
-    if "orbita-batch" in names:
-        out.append(
-            "`orbita` is the default setup, written like the other stacks (one statement after the other). "
-            "`orbita-batch` is the same image and app with the statements of a request sent to PostgreSQL in one round trip "
-            "(`db:batch`); it only differs in `/te/queries` and `/te/updates`. Read the first as the comparison and the second "
-            "as what the feature buys.\n"
-        )
+    out = []
     for title, scenarios in GROUPS:
-        out.append(f"## {title}\n")
+        out.append(f"### {title}\n")
         head = "| Stack | " + " | ".join(label for _, label in scenarios) + " |"
         out += [head, "| :--- | " + " | ".join("---:" for _ in scenarios) + " |"]
         order = sorted(names, key=lambda n: -(summary[n].get("scenarios", {}).get(scenarios[0][0], {}).get("rps", 0)))
@@ -255,9 +247,9 @@ def comparison_page(tags):
             bars = [(i, summary[n]["scenarios"][sid]["rps"]) for i, n in enumerate(names) if sid in summary[n].get("scenarios", {}) and "rps" in summary[n]["scenarios"][sid]]
             bars.sort(key=lambda b: -b[1])
             if bars:
-                out.append(chart_box(f"{label}: requests per second", hbars([(names[i], [(i % 10, v)]) for i, v in bars])))
+                out.append(chart_box(f"{label}: requests per second", hbars([(names[i].removesuffix(" †"), [(i % 10, v)]) for i, v in bars])))
     out += [
-        "## Footprint\n",
+        "### Footprint\n",
         "| Stack | Image | Cold start | Idle RAM | Peak RAM |",
         "| :--- | ---: | ---: | ---: | ---: |",
     ]
@@ -265,7 +257,144 @@ def comparison_page(tags):
         f = summary[n].get("footprint", {})
         out.append(f"| {n} | {f.get('image_size', '?')} | {num(f.get('cold_start_ms', 0))} ms | {num(f.get('idle_mem_mib', 0), 1)} MiB | {num(f.get('peak_mem_mib', 0), 1)} MiB |")
     out.append("")
+    return out
+
+
+def comparison_page(tags):
+    """The newest release that was measured with more than one stack, with 1 vCPU and, when it exists, 4 vCPU."""
+    for tag in tags:
+        summary, reused = with_reused(tag)
+        if len(summary) > 1:
+            break
+    else:
+        return FM + "# Comparison with other stacks\n\nNo comparison has been measured yet.\n"
+    meta = load(RESULTS / tag / "meta.json")
+    names = list(summary)
+    out = [
+        FM + "# Comparison with other stacks\n",
+        f"Orbita {tag} against {len([n for n in names if not n.startswith('orbita')])} other stacks, run on one machine and under the same limits. "
+        "Read [how it is measured](method.md) before quoting a number: what the scenarios are, what was tuned, and what "
+        "this setup cannot tell you.\n",
+        "## Measured on\n",
+        meta_table(meta),
+    ]
+    if "orbita-batch" in names:
+        out.append(
+            "`orbita` is the default setup, written like the other stacks (one statement after the other). "
+            "`orbita-batch` is the same image and app with the statements of a request sent to PostgreSQL in one round trip "
+            "(`db:batch`); it only differs in `/te/queries` and `/te/updates`. Read the first as the comparison and the second "
+            "as what the feature buys.\n"
+        )
+    if reused:
+        out.append(
+            f"Not measured again for this release: {', '.join(reused.get('stacks', []))}. Their numbers in the one vCPU tables are those of {reused['from']} (measured {reused.get('date', 'earlier')}), "
+            "because the stack and its configuration did not change. The machine and its heat were not the same on both days, "
+            "so keep close results apart.\n"
+        )
+    out += ["## One vCPU\n", "Every stack limited to one vCPU and 2 GB of memory; PostgreSQL has 2 CPUs.\n"] + comparison_tables(summary)
+    four = RESULTS / f"{tag}-4cpu"
+    if (four / "summary.json").exists():
+        meta4 = load(four / "meta.json")
+        out += [
+            "## Four vCPU\n",
+            "Every stack limited to four vCPUs and 2 GB of memory, with one worker per vCPU (Orbita `workers`, Rails and Django "
+            "workers, FrankenPHP workers, Node `cluster` processes, Bun processes with `reusePort`, 32 PHP-FPM children and 4 nginx "
+            "workers, Go and the JVM use every CPU they are given). The PostgreSQL pools are divided so the total stays what it was. "
+            "PostgreSQL has 4 CPUs. Do not mix a number from this table with one from the one-vCPU table.\n",
+            meta_table(meta4),
+        ] + comparison_tables(load(four / "summary.json"))
     return "\n".join(out)
+
+
+WS_NOT_MEASURED = {
+    "laravel-fpm": "PHP-FPM keeps no connection between requests; a WebSocket needs a separate server (Reverb, Swoole).",
+    "laravel-octane": "Octane's own server has no WebSocket endpoint; it needs Reverb or Swoole, a different server.",
+    "symfony": "Symfony has no WebSocket server of its own; it needs Mercure or Ratchet beside it.",
+    "rails": "Action Cable speaks its own protocol on top of WebSockets, not the plain endpoint every stack answers here.",
+    "django": "Django answers WebSockets through Channels on an ASGI server, a different server and a message broker.",
+}
+
+
+def websockets_page(tags):
+    """docs/websockets.md from the newest release that has results/<tag>/ws.json."""
+    tag = next((t for t in tags if (RESULTS / t / "ws.json").exists()), None)
+    head = ["---", "hide:", "  - navigation", "---", "", "# WebSockets", ""]
+    if tag is None:
+        return "\n".join(head + ["No WebSocket run yet."]) + "\n"
+    ws = load(RESULTS / tag / "ws.json")
+    meta = load(RESULTS / tag / "meta.json")
+    order = [n for n in ("orbita", "go", "bun", "node", "springboot") if n in ws]
+    out = head + [
+        f"Orbita {tag} against the stacks that have a plain WebSocket endpoint, on one machine, each in a container with "
+        f"{meta.get('cpus', 1)} vCPU, 2 GB and one worker. Read [how it is measured](method.md#websockets) first.",
+        "",
+        "The same three endpoints on every stack: `/ws/echo` answers each message with the same message, `/ws/sub` joins "
+        "the subscribers, and `POST /ws/publish` sends its body to every subscriber. The client is `wsbench/`, written in Go "
+        "with the standard library, on the host.",
+        "",
+        "## Idle connections",
+        "",
+        "Connections opened and kept for 25 seconds without a message. Memory is the container's, taken while they are open, "
+        "minus what it used before.",
+        "",
+    ]
+    def marginal(name):
+        a, b = ws[name].get("idle_1000", {}), ws[name].get("idle_5000", {})
+        if not a.get("mem_with_connections_mib") or not b.get("mem_with_connections_mib"):
+            return None
+        return (b["mem_with_connections_mib"] - a["mem_with_connections_mib"]) * 1024 / 4000
+
+    for n in (1000, 5000):
+        key = f"idle_{n}"
+        extra = " Per connection, from 1,000 to 5,000 |" if n == 5000 else ""
+        out += [f"### {n:,} connections", "", "| Stack | Opened | Still open after 25 s | Memory with them |" + extra, "| :--- | ---: | ---: | ---: |" + (" ---: |" if n == 5000 else "")]
+        for name in order:
+            r = ws[name].get(key, {})
+            row = f"| {name} | {r.get('opened', '–')} | {r.get('alive_after_hold', '–')} | {num(r.get('mem_with_connections_mib', 0), 1)} MiB |"
+            if n == 5000:
+                m = marginal(name)
+                row += f" {num(m, 1)} KiB |" if m is not None else " – |"
+            out.append(row)
+        out.append("")
+    out += ["The memory per connection is what the container gained between 1,000 and 5,000 open connections, divided by 4,000: "
+            "a measurement against the idle container alone moves with the runtime's own warm-up (Bun's first reading was lower with "
+            "the connections open than before).", ""]
+    out += ["## Echo", "", "64 connections, each sends a 64-byte message and waits for it to come back, for 15 seconds.", "",
+            "| Stack | Messages per second | p50 | p95 | p99 |", "| :--- | ---: | ---: | ---: | ---: |"]
+    rows = sorted(order, key=lambda n: -ws[n].get("echo", {}).get("msg_per_s", 0))
+    for name in rows:
+        r = ws[name].get("echo", {})
+        out.append(f"| {name} | {num(r.get('msg_per_s', 0))} ±{num(r.get('spread_pct', 0), 1)}% | {num(r.get('p50_ms', 0), 2)} ms | {num(r.get('p95_ms', 0), 2)} ms | {num(r.get('p99_ms', 0), 2)} ms |")
+    out += ["", chart_box("Echo: messages per second", hbars([(n, [(i % 10, ws[n].get("echo", {}).get("msg_per_s", 0))]) for i, n in enumerate(rows)]))]
+    out += ["## Fan-out", "",
+            "Subscribers connect, then 100 messages are published over HTTP, 50 ms apart. The time is from the publish to "
+            "the arrival at each subscriber, counted on the client's clock.", ""]
+    for n in (100, 1000):
+        key = f"fanout_{n}"
+        out += [f"### {n:,} subscribers", "", "| Stack | Delivered | p50 | p99 | Slowest |", "| :--- | ---: | ---: | ---: | ---: |"]
+        for name in order:
+            r = ws[name].get(key, {})
+            out.append(f"| {name} | {num(r.get('delivered_pct', 0), 1)}% | {num(r.get('p50_ms', 0), 1)} ms | {num(r.get('p99_ms', 0), 1)} ms | {num(r.get('max_ms', 0), 1)} ms |")
+        out.append("")
+    out += ["## Connection rate", "", "5,000 connections opened and closed, 16 at a time.", "",
+            "| Stack | Per second | Failed |", "| :--- | ---: | ---: |"]
+    for name in sorted(order, key=lambda n: -ws[n].get("connect", {}).get("per_s", 0)):
+        r = ws[name].get("connect", {})
+        out.append(f"| {name} | {num(r.get('per_s', 0))} | {r.get('failed', '–')} |")
+    out += ["", "## Not measured", ""]
+    for name, why in WS_NOT_MEASURED.items():
+        out.append(f"- **{name}**: {why}")
+    out += ["", "A stack that needs another server for WebSockets would measure that server, not the framework, so it is left "
+            "out instead of being given a number that cannot be compared.", ""]
+    wk = RESULTS / tag / "ws_workers.json"
+    if wk.exists():
+        w = load(wk)
+        out += ["## Several workers", "",
+                "Each Orbita worker is a process with its own channels. With four workers in a four vCPU container, "
+                f"{w['subscribers']} subscribers and {w['published']} published messages, {min(w['runs']):.0f}% to {max(w['runs']):.0f}% of the messages "
+                "arrived in two runs, with no error: the ones sent to subscribers of the worker that handled the publish. Orbita runs the fan-out above "
+                "with one worker for that reason; the other stacks run one process too, so the comparison is the same.", ""]
+    return "\n".join(out) + "\n"
 
 
 def update_nav(tags):
@@ -288,6 +417,7 @@ def main():
         (DOCS / "versions" / f"{t}.md").write_text(version_page(t))
     (DOCS / "versions" / "index.md").write_text(versions_index(tags))
     (DOCS / "comparison.md").write_text(comparison_page(tags))
+    (DOCS / "websockets.md").write_text(websockets_page(tags))
     update_nav(tags)
     print(f"wrote {len(tags)} release page(s): {', '.join(tags) or 'none'}")
 

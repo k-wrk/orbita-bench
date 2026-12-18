@@ -1,0 +1,367 @@
+{
+  "orbita": {
+    "idle_1000": {
+      "alive_after_hold": 1000,
+      "connect_seconds": 2.123385792,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 1000,
+      "requested": 1000,
+      "mem_before_mib": 7.5,
+      "mem_with_connections_mib": 19.2,
+      "kib_per_connection": 11.94
+    },
+    "idle_5000": {
+      "alive_after_hold": 5000,
+      "connect_seconds": 10.760361458,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 5000,
+      "requested": 5000,
+      "mem_before_mib": 19.2,
+      "mem_with_connections_mib": 72.5,
+      "kib_per_connection": 10.92
+    },
+    "echo": {
+      "connections": 64,
+      "errors": 0,
+      "messages": 626572,
+      "mode": "echo",
+      "msg_per_s": 41771.46666666667,
+      "p50_ms": 1.535,
+      "p95_ms": 1.905,
+      "p99_ms": 2.34,
+      "runs": 2,
+      "spread_pct": 4.2
+    },
+    "fanout_100": {
+      "delivered": 10000,
+      "delivered_pct": 100,
+      "expected": 10000,
+      "max_ms": 194.806,
+      "mode": "fanout",
+      "p50_ms": 5.664,
+      "p95_ms": 21.879,
+      "p99_ms": 73.438,
+      "published": 100,
+      "subscribers": 100,
+      "runs": 2,
+      "spread_pct": 80.4
+    },
+    "fanout_1000": {
+      "delivered": 100000,
+      "delivered_pct": 100,
+      "expected": 100000,
+      "max_ms": 167.343,
+      "mode": "fanout",
+      "p50_ms": 10.908,
+      "p95_ms": 19.709,
+      "p99_ms": 25.141,
+      "published": 100,
+      "subscribers": 1000,
+      "runs": 2,
+      "spread_pct": 3.1
+    },
+    "connect": {
+      "connections": 5000,
+      "failed": 0,
+      "mode": "connect",
+      "per_s": 7060.2650727382115,
+      "workers": 16,
+      "runs": 2,
+      "spread_pct": 47.8
+    }
+  },
+  "springboot": {
+    "idle_1000": {
+      "alive_after_hold": 1000,
+      "connect_seconds": 2.278857125,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 1000,
+      "requested": 1000,
+      "mem_before_mib": 161.5,
+      "mem_with_connections_mib": 225.4,
+      "kib_per_connection": 65.43
+    },
+    "idle_5000": {
+      "alive_after_hold": 5000,
+      "connect_seconds": 11.372563083,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 5000,
+      "requested": 5000,
+      "mem_before_mib": 225.8,
+      "mem_with_connections_mib": 615.1,
+      "kib_per_connection": 79.73
+    },
+    "echo": {
+      "connections": 64,
+      "errors": 0,
+      "messages": 463225,
+      "mode": "echo",
+      "msg_per_s": 30881.666666666668,
+      "p50_ms": 1.158,
+      "p95_ms": 2.256,
+      "p99_ms": 37.667,
+      "runs": 2,
+      "spread_pct": 9.6
+    },
+    "fanout_100": {
+      "delivered": 10000,
+      "delivered_pct": 100,
+      "expected": 10000,
+      "max_ms": 33.051,
+      "mode": "fanout",
+      "p50_ms": 5.572,
+      "p95_ms": 12.749,
+      "p99_ms": 15.584,
+      "published": 100,
+      "subscribers": 100,
+      "runs": 2,
+      "spread_pct": 16.1
+    },
+    "fanout_1000": {
+      "delivered": 100000,
+      "delivered_pct": 100,
+      "expected": 100000,
+      "max_ms": 42.233,
+      "mode": "fanout",
+      "p50_ms": 13.965,
+      "p95_ms": 27.633,
+      "p99_ms": 31.565,
+      "published": 100,
+      "subscribers": 1000,
+      "runs": 2,
+      "spread_pct": 1.0
+    },
+    "connect": {
+      "connections": 5000,
+      "failed": 0,
+      "mode": "connect",
+      "per_s": 3202.837798331786,
+      "workers": 16,
+      "runs": 2,
+      "spread_pct": 26.4
+    }
+  },
+  "go": {
+    "idle_1000": {
+      "alive_after_hold": 1000,
+      "connect_seconds": 2.22600125,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 1000,
+      "requested": 1000,
+      "mem_before_mib": 8.3,
+      "mem_with_connections_mib": 23.7,
+      "kib_per_connection": 15.75
+    },
+    "idle_5000": {
+      "alive_after_hold": 5000,
+      "connect_seconds": 11.062137584,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 5000,
+      "requested": 5000,
+      "mem_before_mib": 27.8,
+      "mem_with_connections_mib": 109.5,
+      "kib_per_connection": 16.74
+    },
+    "echo": {
+      "connections": 64,
+      "errors": 0,
+      "messages": 603965,
+      "mode": "echo",
+      "msg_per_s": 40264.333333333336,
+      "p50_ms": 0.561,
+      "p95_ms": 1.161,
+      "p99_ms": 3.988,
+      "runs": 2,
+      "spread_pct": 3.1
+    },
+    "fanout_100": {
+      "delivered": 10000,
+      "delivered_pct": 100,
+      "expected": 10000,
+      "max_ms": 20.658,
+      "mode": "fanout",
+      "p50_ms": 4.567,
+      "p95_ms": 8.398,
+      "p99_ms": 13.533,
+      "published": 100,
+      "subscribers": 100,
+      "runs": 2,
+      "spread_pct": 36.5
+    },
+    "fanout_1000": {
+      "delivered": 100000,
+      "delivered_pct": 100,
+      "expected": 100000,
+      "max_ms": 57.925,
+      "mode": "fanout",
+      "p50_ms": 14.934,
+      "p95_ms": 28.478,
+      "p99_ms": 34.25,
+      "published": 100,
+      "subscribers": 1000,
+      "runs": 2,
+      "spread_pct": 4.9
+    },
+    "connect": {
+      "connections": 5000,
+      "failed": 0,
+      "mode": "connect",
+      "per_s": 6239.376813639435,
+      "workers": 16,
+      "runs": 2,
+      "spread_pct": 0.7
+    }
+  },
+  "node": {
+    "idle_1000": {
+      "alive_after_hold": 1000,
+      "connect_seconds": 2.106319042,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 1000,
+      "requested": 1000,
+      "mem_before_mib": 36.5,
+      "mem_with_connections_mib": 41.1,
+      "kib_per_connection": 4.67
+    },
+    "idle_5000": {
+      "alive_after_hold": 5000,
+      "connect_seconds": 10.541735084,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 5000,
+      "requested": 5000,
+      "mem_before_mib": 43.8,
+      "mem_with_connections_mib": 63.6,
+      "kib_per_connection": 4.04
+    },
+    "echo": {
+      "connections": 64,
+      "errors": 0,
+      "messages": 461469,
+      "mode": "echo",
+      "msg_per_s": 30764.6,
+      "p50_ms": 1.969,
+      "p95_ms": 3.229,
+      "p99_ms": 4.109,
+      "runs": 2,
+      "spread_pct": 1.7
+    },
+    "fanout_100": {
+      "delivered": 10000,
+      "delivered_pct": 100,
+      "expected": 10000,
+      "max_ms": 25.246,
+      "mode": "fanout",
+      "p50_ms": 6.281,
+      "p95_ms": 11.475,
+      "p99_ms": 15.673,
+      "published": 100,
+      "subscribers": 100,
+      "runs": 2,
+      "spread_pct": 21.7
+    },
+    "fanout_1000": {
+      "delivered": 100000,
+      "delivered_pct": 100,
+      "expected": 100000,
+      "max_ms": 47.117,
+      "mode": "fanout",
+      "p50_ms": 14.793,
+      "p95_ms": 26.514,
+      "p99_ms": 30.676,
+      "published": 100,
+      "subscribers": 1000,
+      "runs": 2,
+      "spread_pct": 3.9
+    },
+    "connect": {
+      "connections": 5000,
+      "failed": 0,
+      "mode": "connect",
+      "per_s": 6308.905461682547,
+      "workers": 16,
+      "runs": 2,
+      "spread_pct": 6.2
+    }
+  },
+  "bun": {
+    "idle_1000": {
+      "alive_after_hold": 1000,
+      "connect_seconds": 2.142788292,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 1000,
+      "requested": 1000,
+      "mem_before_mib": 13.0,
+      "mem_with_connections_mib": 12.7,
+      "kib_per_connection": -0.31
+    },
+    "idle_5000": {
+      "alive_after_hold": 5000,
+      "connect_seconds": 10.684140667,
+      "failed": 0,
+      "mode": "idle",
+      "opened": 5000,
+      "requested": 5000,
+      "mem_before_mib": 22.0,
+      "mem_with_connections_mib": 24.9,
+      "kib_per_connection": 0.6
+    },
+    "echo": {
+      "connections": 64,
+      "errors": 0,
+      "messages": 596722,
+      "mode": "echo",
+      "msg_per_s": 39781.46666666667,
+      "p50_ms": 1.256,
+      "p95_ms": 2.417,
+      "p99_ms": 3.146,
+      "runs": 2,
+      "spread_pct": 1.7
+    },
+    "fanout_100": {
+      "delivered": 10000,
+      "delivered_pct": 100,
+      "expected": 10000,
+      "max_ms": 21.952,
+      "mode": "fanout",
+      "p50_ms": 4.357,
+      "p95_ms": 8.554,
+      "p99_ms": 11.736,
+      "published": 100,
+      "subscribers": 100,
+      "runs": 2,
+      "spread_pct": 8.6
+    },
+    "fanout_1000": {
+      "delivered": 100000,
+      "delivered_pct": 100,
+      "expected": 100000,
+      "max_ms": 50.536,
+      "mode": "fanout",
+      "p50_ms": 9.751,
+      "p95_ms": 18.666,
+      "p99_ms": 33.314,
+      "published": 100,
+      "subscribers": 1000,
+      "runs": 2,
+      "spread_pct": 28.9
+    },
+    "connect": {
+      "connections": 5000,
+      "failed": 0,
+      "mode": "connect",
+      "per_s": 4926.476845730266,
+      "workers": 16,
+      "runs": 2,
+      "spread_pct": 26.6
+    }
+  }
+}

@@ -43,6 +43,55 @@ comparison is not about them:
 An application that keeps those two on will measure lower than here. Earlier measurements (v0.9.19 and before) ran
 Orbita with both on, so they are not comparable with a result from v0.9.20 on.
 
+- **PostgreSQL pool.** Orbita's pool is 16 connections per worker (the default from v0.9.20; it was 4). The Go, Node and
+  Bun stacks use 32 connections, Spring Boot's Hikari 8, Rails 16. The pool sizes were not tuned per stack beyond
+  what each framework's own defaults give.
+
+## One vCPU and four vCPU
+
+The suite runs twice. With **one vCPU** every stack container is limited to one CPU and runs one worker. With **four
+vCPU** every stack gets four CPUs and is configured to use them, one worker per vCPU: four Orbita workers, four Rails and
+Django workers, four Octane and Symfony (FrankenPHP) workers, four Node processes (`cluster`) and four Bun processes
+sharing the port (`reusePort`), `GOMAXPROCS=4` for Go, 32 PHP-FPM children with four nginx workers. The JVM uses the
+CPUs it sees. In both runs PostgreSQL has its own CPUs (2 and 4) so that the database is not the limit by itself. The
+settings are in `scripts/env_4cpu.sh`.
+
+The four-vCPU run uses 2 repetitions per scenario and a 90-second pause between stacks; the one-vCPU run uses 3
+repetitions and a 120-second pause.
+
+## Results carried over from an earlier release
+
+A stack whose code and configuration did not change is not measured again for every release. Its numbers are copied
+from the earlier release; the comparison page names them, and `results/<release>/reused.json` lists them. They were
+measured on another day, with the machine at another temperature, so a small difference between one of those rows and a freshly measured row
+is not a result. In v0.9.20 the one-vCPU run measured Orbita, Orbita with `db:batch`, Node and Bun; the other seven are
+the v0.9.19 numbers. The four-vCPU run measured every stack.
+
+If a scenario returns no requests, it is measured again alone, and the result file says so (`remeasured` in
+`meta.json`). That happened once, to Spring Boot's TechEmpower scenarios in the four-vCPU run of v0.9.20.
+
+## WebSockets
+
+A separate run, `scripts/ws_run.py`, measures the stacks that have a plain WebSocket endpoint: Orbita, Go, Bun, Node
+(`@fastify/websocket`) and Spring Boot. Every one answers the same three endpoints: `/ws/echo` sends each message back,
+`/ws/sub` joins the subscribers, and `POST /ws/publish` sends its body to every subscriber. In Orbita the subscribers use
+`ob:broadcast` (the client sends `{"action":"subscribe","channel":"public:bench"}` first); in the others the server keeps
+the list of connections.
+
+The client is `wsbench/`, a Go program with the standard library only, run on the host like k6. It measures four things:
+connections opened and held (memory is the container's, taken while they are open), echo with 64 connections, fan-out
+(subscribers, then 100 published messages), and the rate of opening and closing connections.
+
+- **One vCPU, one worker, for everyone.** Orbita's channels belong to one process, so a message published in one worker
+  reaches only the clients of that worker (measured: 24% to 33% of the messages with four workers). The fan-out would be
+  wrong with more than one, and every stack runs one process so the comparison is the same.
+- **The stacks that are not measured** (Laravel, Symfony, Rails, Django) need another server for WebSockets, which would
+  measure that server and not the framework. The page says so instead of showing a number.
+- **The client and the server share the machine.** An echo at tens of thousands of messages per second is partly the
+  client's own limit; read the differences between stacks, not the absolute figure.
+- **Limits of the client host.** Opening thousands of connections from one machine uses its local ports; the connection
+  rate scenario opens 5,000 and stops.
+
 ## Two groups of scenarios
 
 ### PostgreSQL, TechEmpower-style

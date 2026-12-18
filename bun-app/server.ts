@@ -21,7 +21,7 @@ const env = process.env;
 const pg = new SQL({
   hostname: env.PG_HOST || 'postgres', port: parseInt(env.PG_PORT || '5432', 10),
   username: env.PG_USER || 'bench', password: env.PG_PASSWORD || 'bench', database: env.PG_DATABASE || 'bench',
-  max: 32,
+  max: parseInt(process.env.BENCH_PG_POOL || '32', 10),
 });
 
 const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -158,10 +158,34 @@ async function handle(req: Request): Promise<Response> {
   return json({ error: 'not found' }, 404);
 }
 
-Bun.serve({
+// WebSockets of the benchmark: /ws/echo answers every message with the same message; /ws/sub joins the subscribers;
+// POST /ws/publish sends its body to every subscriber (Bun's own topic publish) and answers with their number.
+let subscribers = 0;
+const server = Bun.serve({
   port: 8080,
   hostname: '0.0.0.0',
-  async fetch(req) {
+  reusePort: true,
+  websocket: {
+    open(ws: any) {
+      if (ws.data.kind === 'sub') { ws.subscribe('bench'); subscribers++; }
+    },
+    message(ws: any, msg: string | Buffer) {
+      if (ws.data.kind === 'echo') ws.send(msg);
+    },
+    close(ws: any) {
+      if (ws.data.kind === 'sub') subscribers--;
+    },
+  },
+  async fetch(req, srv) {
+    const url = new URL(req.url);
+    if (url.pathname === '/ws/echo' || url.pathname === '/ws/sub') {
+      if (srv.upgrade(req, { data: { kind: url.pathname === '/ws/echo' ? 'echo' : 'sub' } })) return undefined as any;
+      return new Response('upgrade required', { status: 426 });
+    }
+    if (url.pathname === '/ws/publish' && req.method === 'POST') {
+      srv.publish('bench', await req.text());
+      return new Response(String(subscribers), { headers: { 'Content-Type': 'text/plain' } });
+    }
     try {
       return await handle(req);
     } catch (e) {

@@ -52,4 +52,4 @@ RUN mkdir -p /data /seed \
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && chown www-data:www-data /data/bench.db && chmod 664 /data/bench.db && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]
+CMD ["sh", "-c", "sed -i \"s/^pm.max_children = .*/pm.max_children = ${BENCH_FPM_CHILDREN:-16}/\" /usr/local/etc/php-fpm.d/www.conf && sed -i \"s/^worker_processes .*/worker_processes ${BENCH_NGINX_WORKERS:-1};/\" /etc/nginx/nginx.conf && cp /seed/bench.db /data/bench.db && chown www-data:www-data /data/bench.db && chmod 664 /data/bench.db && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf"]

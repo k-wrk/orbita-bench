@@ -147,6 +147,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	registerTE(mux)
+	registerWS(mux)
 
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "stack": "go"})

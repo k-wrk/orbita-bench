@@ -1,5 +1,6 @@
 // Node.js 22 + Fastify. SQLite through better-sqlite3, PostgreSQL through pg (a pool of 32, like the Go stack).
 import Fastify from 'fastify';
+import websocket from '@fastify/websocket';
 import Database from 'better-sqlite3';
 import pg from 'pg';
 import { createHash } from 'node:crypto';
@@ -117,7 +118,7 @@ const env = process.env;
 const pool = new pg.Pool({
   host: env.PG_HOST || 'postgres', port: parseInt(env.PG_PORT || '5432', 10),
   user: env.PG_USER || 'bench', password: env.PG_PASSWORD || 'bench', database: env.PG_DATABASE || 'bench',
-  max: 32,
+  max: parseInt(env.BENCH_PG_POOL || '32', 10),
 });
 
 const rid = () => Math.floor(Math.random() * 10000) + 1;
@@ -163,6 +164,23 @@ app.get('/te/fortunes', async (req, reply) => {
   const rows = list.map((f) => `<tr><td>${f.id}</td><td>${esc(f.message)}</td></tr>`).join('');
   return reply.type('text/html; charset=utf-8').send(
     `<!DOCTYPE html><html><head><title>Fortunes</title></head><body><table><tr><th>id</th><th>message</th></tr>${rows}</table></body></html>`);
+});
+
+// WebSockets of the benchmark: /ws/echo answers every message with the same message; /ws/sub joins the subscribers;
+// POST /ws/publish sends its body to every subscriber and answers with their number.
+await app.register(websocket);
+const subscribers = new Set();
+app.get('/ws/echo', { websocket: true }, (socket) => {
+  socket.on('message', (msg, isBinary) => socket.send(msg, { binary: isBinary }));
+});
+app.get('/ws/sub', { websocket: true }, (socket) => {
+  subscribers.add(socket);
+  socket.on('close', () => subscribers.delete(socket));
+});
+app.post('/ws/publish', async (req, reply) => {
+  const text = typeof req.body === 'string' ? req.body : JSON.stringify(req.body ?? {});
+  for (const s of subscribers) s.send(text);
+  return reply.type('text/plain').send(String(subscribers.size));
 });
 
 await app.listen({ port: 8080, host: '0.0.0.0' });

@@ -59,6 +59,11 @@ TE_SCENARIOS = [
 SUITE = os.environ.get("BENCH_SUITE", "all").strip() or "all"
 ALL_SCENARIOS = (SCENARIOS if SUITE in ("sqlite", "all") else []) + (TE_SCENARIOS if SUITE in ("te", "all") else [])
 
+# BENCH_SCENARIOS=te_queries,te_updates keeps only those scenarios (by id), for repeating one measurement.
+_only = {x.strip() for x in os.environ.get("BENCH_SCENARIOS", "").split(",") if x.strip()}
+if _only:
+    ALL_SCENARIOS = [sc for sc in ALL_SCENARIOS if sc["id"] in _only]
+
 # Every scenario is warmed up (its numbers thrown away) and then measured REPS times; the result is the median.
 REPS = int(os.environ.get("BENCH_REPS", "3"))
 WARMUP = os.environ.get("BENCH_WARMUP", "5s")
@@ -289,6 +294,7 @@ def write_meta(run_stacks):
     meta = {
         "orbita_commit": commit_file.read_text().strip() if os.environ.get("ORBITA_SRC") and commit_file.exists() else "",
         "label": LABEL,
+        "cpus": os.environ.get("BENCH_CPUS", "1"),
         "date": time.strftime("%Y-%m-%d %H:%M:%S %z"),
         "stacks": [s["name"] for s in run_stacks],
         "orbita": ob_version,
@@ -326,7 +332,14 @@ def main():
     summary_path = RESULTS_DIR / "summary.json"
     all_results = json.loads(summary_path.read_text()) if summary_path.exists() else {}
 
-    for stack in run_stacks:
+    # BENCH_COOLDOWN=<seconds> waits between stacks, so a laptop without a fan can cool down.
+    cooldown = float(os.environ.get("BENCH_COOLDOWN", "0") or 0)
+    for index, stack in enumerate(run_stacks):
+        if index and cooldown > 0:
+            print(f"\n  [cooldown] {cooldown:.0f}s before the next stack")
+            sh(["docker", "compose", "-f", str(COMPOSE_FILE), "down", "--remove-orphans"], check=False)
+            time.sleep(cooldown)
+            sh(["docker", "compose", "-f", str(COMPOSE_FILE), "up", "-d", "--wait", "postgres"])
         name = stack["name"]
         print(f"\n=== Benchmarking {name} (1 vCPU, 2 GB RAM) ===")
         image_size = get_image_size(stack["image"])

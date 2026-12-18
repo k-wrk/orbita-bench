@@ -23,4 +23,4 @@ ENV RUBY_YJIT_ENABLE=1
 ENV BENCH_DB=/data/bench.db
 EXPOSE 8080
 
-CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec bundle exec puma -b tcp://0.0.0.0:8080 -w 2 -t 5:5 --preload"]
+CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec bundle exec puma -b tcp://0.0.0.0:8080 -w ${BENCH_WORKERS:-2} -t 5:5 --preload"]

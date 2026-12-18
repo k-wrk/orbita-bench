@@ -216,4 +216,26 @@ app:mount("/te", "src/apps/te/routes")
 -- Scenario 4: SSR HTML route (paired .tyl + .html + _layout.html)
 app:mount("/", "src/apps/bench/routes")
 
-http.serve({ host = "0.0.0.0", port = 8080 }, app:handler())
+-- WebSockets (scenarios of the WebSocket benchmark): /ws/echo answers every message with the same message;
+-- /ws/sub is the broadcast handler (the client subscribes to "public:bench"); POST /ws/publish sends to every subscriber.
+local broadcast = require("ob:broadcast")
+local broadcast_ws = broadcast.ws_handler()
+
+app:post("/ws/publish", function(ctx)
+    local n = broadcast.to("public:bench", "msg", ctx.body)
+    return ctx:text(tostring(n))
+end)
+
+local function ws_handler(socket, req)
+    if req.path == "/ws/echo" then
+        while true do
+            local msg = socket:recv()
+            if not msg then break end
+            socket:send(msg)
+        end
+        return
+    end
+    broadcast_ws(socket, req)
+end
+
+http.serve({ host = "0.0.0.0", port = 8080, ws = ws_handler }, app:handler())

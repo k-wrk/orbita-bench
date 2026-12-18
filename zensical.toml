@@ -16,10 +16,12 @@ nav = [
     { "By release" = [
     # BEGIN VERSIONS
     { "All releases" = "versions/index.md" },
+    { "v0.9.20" = "versions/v0.9.20.md" },
     { "v0.9.19" = "versions/v0.9.19.md" },
     # END VERSIONS
     ]},
     { "Comparison with other stacks" = "comparison.md" },
+    { "WebSockets" = "websockets.md" },
     { "Microbenchmarks" = "microbenchmarks.md" },
     { "Contribute" = "contributing.md" },
 ]

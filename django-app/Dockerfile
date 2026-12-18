@@ -11,4 +11,4 @@ RUN mkdir -p /data /seed
 ENV BENCH_DB=/data/bench.db
 EXPOSE 8080
 
-CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec gunicorn app:application --bind 0.0.0.0:8080 --workers 2 --threads 4 --worker-class gthread --keep-alive 5"]
+CMD ["sh", "-c", "cp /seed/bench.db /data/bench.db && exec gunicorn app:application --bind 0.0.0.0:8080 --workers ${BENCH_WORKERS:-2} --threads 4 --worker-class gthread --keep-alive 5"]
