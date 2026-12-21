@@ -1,5 +1,7 @@
 ---
 title: Max Concurrent VUs
+hide:
+  - navigation
 ---
 
 # Max Concurrent VUs (Orbita v1.0.0)
