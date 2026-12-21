@@ -357,8 +357,8 @@
 .bench-chart { margin: 1.2rem 0 1.8rem; padding: 1rem 1.1rem .6rem; border: 1px solid var(--orb-card-border); border-radius: var(--orb-radius); background: var(--orb-card-bg); overflow-x: auto; }
 .bench-chart h4 { margin: 0 0 .6rem; font-size: .8rem; font-weight: 600; letter-spacing: .02em; color: var(--orb-text-muted); text-transform: uppercase; }
 .bench-chart svg { display: block; width: 100%; height: auto; min-width: 520px; font-family: inherit; }
-.bench-chart .lbl { fill: var(--md-default-fg-color); font-size: 12px; }
-.bench-chart .val { fill: var(--orb-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.bench-chart .lbl { fill: currentColor; font-size: 12px; }
+.bench-chart .val { fill: currentColor; opacity: 0.72; font-size: 11px; font-variant-numeric: tabular-nums; }
 .bench-chart .grid { stroke: var(--orb-card-border); stroke-width: 1; }
 .bench-chart .s0 { fill: var(--orb-accent); stroke: var(--orb-accent); }
 .bench-chart .s1 { fill: var(--orb-gold); stroke: var(--orb-gold); }
