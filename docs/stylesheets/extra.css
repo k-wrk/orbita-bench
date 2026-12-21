@@ -455,15 +455,15 @@
 .md-typeset .language-sh .nb, .md-typeset .language-sh .k { color: #93c5fd; }
 .md-typeset .language-bash .nv, .md-typeset .language-sh .nv { color: #fbbf24; }
 .md-typeset .language-bash .md-code__nav, .md-typeset .language-sh .md-code__nav,
-.md-typeset .language-shell .md-code__nav, .md-typeset .language-console .md-code__nav { background: transparent; }
+.md-typeset .language-shell .md-code__nav, .md-typeset .language-console .md-code__nav { background: transparent !important; background-color: transparent !important; }
 .md-typeset .language-bash .md-clipboard, .md-typeset .language-sh .md-clipboard,
 .md-typeset .language-shell .md-clipboard, .md-typeset .language-console .md-clipboard,
 .md-typeset .language-bash .md-code__button, .md-typeset .language-sh .md-code__button,
-.md-typeset .language-shell .md-code__button, .md-typeset .language-console .md-code__button { color: #94a3b8; background: transparent; }
+.md-typeset .language-shell .md-code__button, .md-typeset .language-console .md-code__button { color: #cbd5e1 !important; background: transparent !important; background-color: transparent !important; }
 .md-typeset .language-bash .md-clipboard:hover, .md-typeset .language-sh .md-clipboard:hover,
 .md-typeset .language-shell .md-clipboard:hover, .md-typeset .language-console .md-clipboard:hover,
 .md-typeset .language-bash .md-code__button:hover, .md-typeset .language-sh .md-code__button:hover,
-.md-typeset .language-shell .md-code__button:hover, .md-typeset .language-console .md-code__button:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+.md-typeset .language-shell .md-code__button:hover, .md-typeset .language-console .md-code__button:hover { color: #ffffff !important; background: rgba(255, 255, 255, 0.12) !important; }
 [data-md-color-scheme="slate"] .md-typeset .language-bash,
 [data-md-color-scheme="slate"] .md-typeset .language-sh,
 [data-md-color-scheme="slate"] .md-typeset .language-shell,
