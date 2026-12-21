@@ -11,6 +11,7 @@ extra_css = [
 
 # The version entries between the markers are written by scripts/build_docs.py.
 nav = [
+    { "← Orbita Docs" = "https://k-wrk.github.io/Orbita/" },
     { "Home" = "index.md" },
     { "How it is measured" = "method.md" },
     { "By release" = [
