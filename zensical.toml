@@ -11,10 +11,8 @@ extra_css = [
 
 # The version entries between the markers are written by scripts/build_docs.py.
 nav = [
-    { "← Orbita Docs" = "https://k-wrk.github.io/Orbita/" },
-    { "Home" = "index.md" },
-    { "How it is measured" = "method.md" },
-    { "By release" = [
+    { "Overview" = "index.md" },
+    { "Releases" = [
     # BEGIN VERSIONS
     { "All releases" = "versions/index.md" },
     { "v1.0.0" = "versions/v1.0.0.md" },
@@ -22,10 +20,14 @@ nav = [
     { "v0.9.19" = "versions/v0.9.19.md" },
     # END VERSIONS
     ]},
-    { "Comparison with other stacks" = "comparison.md" },
+    { "Comparison" = "comparison.md" },
     { "WebSockets" = "websockets.md" },
     { "Microbenchmarks" = "microbenchmarks.md" },
-    { "Contribute" = "contributing.md" },
+    { "Methodology" = [
+        { "How it is measured" = "method.md" },
+        { "Contribute" = "contributing.md" },
+    ]},
+    { "Orbita Docs ↗" = "https://k-wrk.github.io/Orbita/" },
 ]
 
 [project.theme]
@@ -49,6 +51,10 @@ features = [
     "search.suggest",
     "toc.follow",
 ]
+
+[project.theme.font]
+text = "Plus Jakarta Sans"
+code = "JetBrains Mono"
 
 [[project.theme.palette]]
 scheme = "default"
