@@ -16,6 +16,7 @@ nav = [
     { "By release" = [
     # BEGIN VERSIONS
     { "All releases" = "versions/index.md" },
+    { "v1.0.0" = "versions/v1.0.0.md" },
     { "v0.9.20" = "versions/v0.9.20.md" },
     { "v0.9.19" = "versions/v0.9.19.md" },
     # END VERSIONS

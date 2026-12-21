@@ -1,0 +1,31 @@
+{
+  "orbita_commit": "9f4467b16254d58b16c67fe67d1b1144391307af",
+  "label": "v1.0.0",
+  "cpus": "1",
+  "date": "2026-12-21 03:48:03 -0300",
+  "stacks": [
+    "orbita",
+    "orbita-batch",
+    "node",
+    "bun"
+  ],
+  "orbita": "ob 1.0.0",
+  "k6": "k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)",
+  "docker": "29.8.2 (linux/arm64)",
+  "docker_cpus": "8",
+  "docker_memory_bytes": "4179832832",
+  "host": "Darwin 27.3.0 arm64",
+  "images": {
+    "orbita": "sha256:f0341f272e17",
+    "orbita-batch": "sha256:f0341f272e17",
+    "node": "sha256:1b0f17dde8ec",
+    "bun": "sha256:e5262c11a298"
+  },
+  "bench_duration": "15s",
+  "warmup": "5s",
+  "repetitions": 3,
+  "suite": "all",
+  "postgres": "postgres:16-alpine, 2 CPUs, shared by every stack (TechEmpower-style scenarios)",
+  "soak_duration": "30s",
+  "limits": "1.0 vCPU, 2 GB RAM per stack container"
+}

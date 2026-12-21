@@ -1,0 +1,5 @@
+{
+  "from": "v0.9.19",
+  "date": "16 December 2026",
+  "stacks": ["laravel-fpm", "laravel-octane", "rails", "django", "symfony", "springboot", "go"]
+}

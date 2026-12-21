@@ -1,0 +1,25 @@
+{
+  "orbita_commit": "",
+  "label": "v1.0.0-4cpu",
+  "cpus": "4",
+  "date": "2026-12-21 07:17:23 -0300",
+  "stacks": [
+    "springboot"
+  ],
+  "orbita": "",
+  "k6": "k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)",
+  "docker": "29.8.2 (linux/arm64)",
+  "docker_cpus": "8",
+  "docker_memory_bytes": "4179832832",
+  "host": "Darwin 27.3.0 arm64",
+  "images": {
+    "springboot": "sha256:b53913e2b888"
+  },
+  "bench_duration": "15s",
+  "warmup": "5s",
+  "repetitions": 2,
+  "suite": "all",
+  "postgres": "postgres:16-alpine, 2 CPUs, shared by every stack (TechEmpower-style scenarios)",
+  "soak_duration": "30s",
+  "limits": "1.0 vCPU, 2 GB RAM per stack container"
+}
