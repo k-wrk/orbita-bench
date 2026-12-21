@@ -442,7 +442,7 @@
 .md-typeset .language-bash pre,
 .md-typeset .language-sh pre,
 .md-typeset .language-shell pre,
-.md-typeset .language-console pre { margin: 0; background: transparent; }
+.md-typeset .language-console pre { margin: 0; background: transparent; overflow: visible; }
 .md-typeset .language-bash pre > code,
 .md-typeset .language-sh pre > code,
 .md-typeset .language-shell pre > code,
@@ -455,7 +455,7 @@
 .md-typeset .language-sh .nb, .md-typeset .language-sh .k { color: #93c5fd; }
 .md-typeset .language-bash .nv, .md-typeset .language-sh .nv { color: #fbbf24; }
 .md-typeset .language-bash .md-code__nav, .md-typeset .language-sh .md-code__nav,
-.md-typeset .language-shell .md-code__nav, .md-typeset .language-console .md-code__nav { background: transparent !important; background-color: transparent !important; }
+.md-typeset .language-shell .md-code__nav, .md-typeset .language-console .md-code__nav { top: -1.7rem !important; right: 0.45rem !important; background: transparent !important; background-color: transparent !important; }
 .md-typeset .language-bash .md-clipboard, .md-typeset .language-sh .md-clipboard,
 .md-typeset .language-shell .md-clipboard, .md-typeset .language-console .md-clipboard,
 .md-typeset .language-bash .md-code__button, .md-typeset .language-sh .md-code__button,
