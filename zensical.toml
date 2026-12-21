@@ -21,6 +21,7 @@ nav = [
     # END VERSIONS
     ]},
     { "Comparison" = "comparison.md" },
+    { "Max VUs" = "max-vus.md" },
     { "WebSockets" = "websockets.md" },
     { "Microbenchmarks" = "microbenchmarks.md" },
     { "Methodology" = [

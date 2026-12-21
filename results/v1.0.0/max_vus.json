@@ -1,0 +1,150 @@
+{
+  "release": "v1.0.0",
+  "sla": {
+    "max_err_pct": 1.0,
+    "max_p95_ms": 250,
+    "step_duration": "15s"
+  },
+  "profiles": {
+    "1cpu": {
+      "cpus": 1,
+      "workers": 1,
+      "max_vus": 3000,
+      "steps": [
+        {
+          "vus": 100,
+          "rps": 12407.4,
+          "p50_ms": 7.9,
+          "p95_ms": 10.9,
+          "err_pct": 0.0,
+          "ram_mib": 9.6,
+          "passed": true
+        },
+        {
+          "vus": 250,
+          "rps": 12950.0,
+          "p50_ms": 18.7,
+          "p95_ms": 24.2,
+          "err_pct": 0.0,
+          "ram_mib": 13.8,
+          "passed": true
+        },
+        {
+          "vus": 500,
+          "rps": 12204.4,
+          "p50_ms": 41.6,
+          "p95_ms": 63.3,
+          "err_pct": 0.0,
+          "ram_mib": 20.4,
+          "passed": true
+        },
+        {
+          "vus": 1000,
+          "rps": 5399.2,
+          "p50_ms": 52.3,
+          "p95_ms": 75.0,
+          "err_pct": 0.0,
+          "ram_mib": 21.6,
+          "passed": true
+        },
+        {
+          "vus": 1500,
+          "rps": 4088.1,
+          "p50_ms": 42.9,
+          "p95_ms": 63.4,
+          "err_pct": 0.13,
+          "ram_mib": 23.5,
+          "passed": true
+        },
+        {
+          "vus": 2000,
+          "rps": 3736.0,
+          "p50_ms": 44.4,
+          "p95_ms": 78.1,
+          "err_pct": 0.21,
+          "ram_mib": 23.5,
+          "passed": true
+        },
+        {
+          "vus": 3000,
+          "rps": 3873.8,
+          "p50_ms": 35.0,
+          "p95_ms": 68.3,
+          "err_pct": 0.95,
+          "ram_mib": 24.7,
+          "passed": true
+        },
+        {
+          "vus": 4000,
+          "rps": 3720.2,
+          "p50_ms": 39.5,
+          "p95_ms": 80.7,
+          "err_pct": 1.48,
+          "ram_mib": 23.6,
+          "passed": false
+        }
+      ]
+    },
+    "4cpu": {
+      "cpus": 4,
+      "workers": 4,
+      "max_vus": 1500,
+      "steps": [
+        {
+          "vus": 100,
+          "rps": 20201.5,
+          "p50_ms": 2.3,
+          "p95_ms": 7.6,
+          "err_pct": 0.0,
+          "ram_mib": 34.6,
+          "passed": true
+        },
+        {
+          "vus": 250,
+          "rps": 15817.9,
+          "p50_ms": 4.4,
+          "p95_ms": 17.0,
+          "err_pct": 0.01,
+          "ram_mib": 38.1,
+          "passed": true
+        },
+        {
+          "vus": 500,
+          "rps": 21813.8,
+          "p50_ms": 9.2,
+          "p95_ms": 63.5,
+          "err_pct": 0.0,
+          "ram_mib": 46.0,
+          "passed": true
+        },
+        {
+          "vus": 1000,
+          "rps": 10581.1,
+          "p50_ms": 21.2,
+          "p95_ms": 213.7,
+          "err_pct": 0.0,
+          "ram_mib": 56.7,
+          "passed": true
+        },
+        {
+          "vus": 1500,
+          "rps": 11295.0,
+          "p50_ms": 27.4,
+          "p95_ms": 226.1,
+          "err_pct": 0.01,
+          "ram_mib": 73.4,
+          "passed": true
+        },
+        {
+          "vus": 2000,
+          "rps": 9693.3,
+          "p50_ms": 40.5,
+          "p95_ms": 276.9,
+          "err_pct": 0.0,
+          "ram_mib": 90.0,
+          "passed": false
+        }
+      ]
+    }
+  }
+}
