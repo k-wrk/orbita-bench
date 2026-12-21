@@ -31,6 +31,8 @@ compares: read `meta.json` before quoting a number.
 
 | Release | Baseline | DB Read | DB Write | SSR HTML | Cache Hit | Saturation 500 VUs (RPS / p95) | Cold start | Peak RAM | Machine |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- | ---: | ---: | :--- |
+| [v1.0.0 (4 vCPU)](results/v1.0.0-4cpu/) | **30,886** | **12,626** | **8,275** | **8,883** | **22,317** | **12,069** *(48 ms)* | 80 ms | 218.1 MiB | Apple silicon, Docker (OrbStack), 4 vCPU / 2 GB per stack |
+| [v1.0.0 (1 vCPU)](results/v1.0.0/) | **14,512** | **6,008** | **7,096** | **4,258** | **12,819** | **6,423** *(90 ms)* | 135 ms | 83.9 MiB | Apple silicon, Docker (OrbStack), 1 vCPU / 2 GB per stack |
 | [v0.9.19](results/v0.9.19/) | 8,750 | 4,125 | 5,283 | 3,041 | 7,320 | 4,193 *(136 ms)* | 53 ms | 64.6 MiB | Apple silicon, Docker (OrbStack), 1 vCPU / 2 GB per stack |
 
 ---
