@@ -231,6 +231,7 @@ def with_reused(tag):
 
 def comparison_tables(summary):
     """The scenario tables, charts and footprint of one measurement, as lines of Markdown (headings one level down)."""
+    summary = {k: v for k, v in summary.items() if k != "orbita-batch"}
     names = list(summary)
     out = []
     for title, scenarios in GROUPS:
@@ -269,6 +270,7 @@ def comparison_page(tags):
     else:
         return FM + "# Comparison with other stacks\n\nNo comparison has been measured yet.\n"
     meta = load(RESULTS / tag / "meta.json")
+    summary = {k: v for k, v in summary.items() if k != "orbita-batch"}
     names = list(summary)
     out = [
         FM + "# Comparison with other stacks\n",
@@ -278,13 +280,6 @@ def comparison_page(tags):
         "## Measured on\n",
         meta_table(meta),
     ]
-    if "orbita-batch" in names:
-        out.append(
-            "`orbita` is the default setup, written like the other stacks (one statement after the other). "
-            "`orbita-batch` is the same image and app with the statements of a request sent to PostgreSQL in one round trip "
-            "(`db:batch`); it only differs in `/te/queries` and `/te/updates`. Read the first as the comparison and the second "
-            "as what the feature buys.\n"
-        )
     if reused:
         out.append(
             f"Not measured again for this release: {', '.join(reused.get('stacks', []))}. Their numbers in the one vCPU tables are those of {reused['from']} (measured {reused.get('date', 'earlier')}), "
