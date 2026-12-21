@@ -427,7 +427,7 @@
 .md-typeset .language-sh::before,
 .md-typeset .language-shell::before,
 .md-typeset .language-console::before {
-  content: ">_  Terminal";
+  content: ">_";
   display: block;
   padding: 0.42rem 0.9rem;
   font-family: var(--md-code-font);
